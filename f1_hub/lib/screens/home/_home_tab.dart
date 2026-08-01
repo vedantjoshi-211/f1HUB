@@ -1,34 +1,38 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import '../../core/theme/app_theme.dart';
-import '../../data/dummy_data.dart';
-import '../../widgets/race/race_card.dart';
-import '../../widgets/news/news_card.dart';
-import '../../widgets/common/tech_card.dart';
+import '../../core/utils/time_utils.dart';
+import '../../core/utils/app_utils.dart';
+import '../../data/models/meeting_model.dart';
+import '../../data/models/session_model.dart';
+import '../../providers/meeting_provider.dart';
+import '../../providers/session_provider.dart';
+import '../../providers/live_timing_provider.dart';
+import '../../providers/standings_provider.dart';
+import '../../providers/timezone_provider.dart';
+import '../../services/auth_service.dart';
+import '../auth/login_screen.dart';
 
-class HomeTab extends StatefulWidget {
+class HomeTab extends ConsumerStatefulWidget {
   const HomeTab({super.key});
 
   @override
-  State<HomeTab> createState() => _HomeTabState();
+  ConsumerState<HomeTab> createState() => _HomeTabState();
 }
 
-class _HomeTabState extends State<HomeTab> {
+class _HomeTabState extends ConsumerState<HomeTab> {
   late Timer _timer;
-  Duration _timeUntilRace = const Duration(days: 5, hours: 20, minutes: 33, seconds: 10);
+  DateTime _now = getAppNow();
 
   @override
   void initState() {
     super.initState();
+    // Update time every second for countdown
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) {
-        setState(() {
-          if (_timeUntilRace.inSeconds > 0) {
-            _timeUntilRace = _timeUntilRace - const Duration(seconds: 1);
-          }
-        });
-      }
+      if (mounted) setState(() => _now = getAppNow());
     });
   }
 
@@ -40,7 +44,12 @@ class _HomeTabState extends State<HomeTab> {
 
   @override
   Widget build(BuildContext context) {
-    final nextRace = DummyData.nextRace;
+    final nextRaceSessionAsync = ref.watch(nextRaceSessionProvider);
+    final nextMeetingAsync = ref.watch(nextMeetingProvider);
+    final latestSessionAsync = ref.watch(latestSessionProvider);
+    final completedMeetingsAsync = ref.watch(completedMeetingsProvider);
+    final timezone = ref.watch(timezoneProvider);
+
     return CustomScrollView(
       slivers: [
         // App bar
@@ -51,11 +60,7 @@ class _HomeTabState extends State<HomeTab> {
           title: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset(
-                'assets/images/logo.png',
-                height: 32, // Slightly smaller to balance with text
-                fit: BoxFit.contain,
-              ),
+              Image.asset('assets/images/logo.png', height: 32, fit: BoxFit.contain),
               const SizedBox(width: 12),
               Text(
                 'F1 Hub',
@@ -71,14 +76,45 @@ class _HomeTabState extends State<HomeTab> {
           ),
           actions: [
             IconButton(
-              icon: const Icon(Icons.notifications_outlined,
-                  color: AppColors.textSecondary),
+              icon: const Icon(Icons.notifications_outlined, color: AppColors.textSecondary),
               onPressed: () {},
             ),
+            PopupMenuButton<AppTimezone>(
+              initialValue: ref.watch(timezoneProvider),
+              icon: Row(
+                children: [
+                  Text(
+                    ref.watch(timezoneProvider).displayName,
+                    style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
+                  ),
+                  const Icon(Icons.arrow_drop_down, color: AppColors.textSecondary),
+                ],
+              ),
+              color: AppColors.backgroundCard,
+              onSelected: (AppTimezone tz) {
+                ref.read(timezoneProvider.notifier).setTimezone(tz);
+              },
+              itemBuilder: (BuildContext context) {
+                return AppTimezone.values.map((AppTimezone tz) {
+                  return PopupMenuItem<AppTimezone>(
+                    value: tz,
+                    child: Text(tz.displayName, style: const TextStyle(color: Colors.white)),
+                  );
+                }).toList();
+              },
+            ),
             IconButton(
-              icon: const Icon(Icons.settings_outlined,
-                  color: AppColors.textSecondary),
-              onPressed: () {},
+              icon: const Icon(Icons.logout, color: AppColors.f1Red),
+              tooltip: 'Sign Out',
+              onPressed: () async {
+                await AuthService.signOut();
+                if (context.mounted) {
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (_) => const LoginScreen()),
+                    (route) => false,
+                  );
+                }
+              },
             ),
           ],
           bottom: PreferredSize(
@@ -92,74 +128,42 @@ class _HomeTabState extends State<HomeTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // --- LIVE STATUS BAR ---
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: Color(0xFF1A1A1A))),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: AppColors.f1Red,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'LIVE  ·  FP2 SILVERSTONE /// AIR 21°C /// TRACK 38°C',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.textSecondary,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              _buildStatusBar(latestSessionAsync),
+
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // --- NEXT RACE SECTION ---
                     _buildSectionHeader('NEXT RACE', 'GRAND PRIX'),
                     const SizedBox(height: 12),
-                    // --- NEXT RACE COUNTDOWN HERO ---
-                    _buildNextRaceHero(nextRace),
+                    nextRaceSessionAsync.when(
+                      data: (session) => nextMeetingAsync.when(
+                        data: (meeting) => _buildNextRaceHero(session, meeting, timezone),
+                        loading: () => _loadingCard(),
+                        error: (_, __) => _buildNextRaceHero(session, null, timezone),
+                      ),
+                      loading: () => _loadingCard(),
+                      error: (e, _) => _errorCard('Failed to load race data', () => ref.refresh(nextRaceSessionProvider)),
+                    ),
                     const SizedBox(height: 32),
 
-                    // --- SECTION: CHAMPIONSHIP LEADER ---
+                    // --- CHAMPIONSHIP LEADER --- (static data — OpenF1 limitation)
                     _buildSectionHeader('STANDINGS', 'CHAMPIONSHIP LEADER'),
                     const SizedBox(height: 12),
                     _buildChampionshipLeaderCard(),
                     const SizedBox(height: 32),
 
-                    // --- SECTION: QUICK RESULTS ---
-                    _buildSectionHeader('LATEST', 'RECENT RESULTS'),
+                    // --- RECENT RACES ---
+                    _buildSectionHeader('LATEST', 'COMPLETED RACES'),
                     const SizedBox(height: 12),
-                    _buildRecentResultsRow(),
-                    const SizedBox(height: 32),
-
-                    // --- SECTION: FEATURED NEWS ---
-                    _buildSectionHeader('UPDATES', 'BREAKING NEWS'),
-                    const SizedBox(height: 12),
-                NewsCard(
-                  article: DummyData.featuredArticle,
-                  isFeatured: true,
-                  onTap: () {},
-                ),
-                const SizedBox(height: 12),
-                ...DummyData.news
-                    .skip(1)
-                    .take(3)
-                    .map((a) => Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: NewsCard(article: a, onTap: () {}),
-                        )),
-
-                const SizedBox(height: 24),
+                    completedMeetingsAsync.when(
+                      data: (meetings) => _buildCompletedRacesRow(meetings),
+                      loading: () => _loadingCard(height: 120),
+                      error: (_, __) => const SizedBox(),
+                    ),
+                    const SizedBox(height: 24),
                   ],
                 ),
               ),
@@ -170,12 +174,87 @@ class _HomeTabState extends State<HomeTab> {
     );
   }
 
-  Widget _buildNextRaceHero(RaceEvent race) {
-    final d = _timeUntilRace;
-    final days = d.inDays;
-    final hours = d.inHours.remainder(24).toString().padLeft(2, '0');
-    final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+  Widget _buildStatusBar(AsyncValue<SessionModel?> latestSessionAsync) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Color(0xFF1A1A1A))),
+      ),
+      child: latestSessionAsync.when(
+        data: (session) {
+          if (session == null) {
+            return Row(children: [
+              Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.textTertiary, shape: BoxShape.circle)),
+              const SizedBox(width: 8),
+              Text('NO ACTIVE SESSION', style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary, letterSpacing: 1.5)),
+            ]);
+          }
+
+          // Check live weather
+          final weatherAsync = ref.watch(sessionWeatherProvider(session.sessionKey));
+          final weather = weatherAsync.when(data: (w) => w, loading: () => null, error: (_, __) => null);
+          final isLive = session.isLive;
+
+          return Row(
+            children: [
+              Container(
+                width: 6, height: 6,
+                decoration: BoxDecoration(
+                  color: isLive ? AppColors.f1Red : AppColors.textTertiary,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isLive
+                      ? 'LIVE  ·  ${session.sessionName.toUpperCase()} ${session.location.toUpperCase()}'
+                          '${weather != null ? ' /// AIR ${weather.airTemperature?.toStringAsFixed(0) ?? '--'}°C /// TRACK ${weather.trackTemperature?.toStringAsFixed(0) ?? '--'}°C' : ''}'
+                      : '${session.sessionName.toUpperCase()} · ${session.location.toUpperCase()} · ${session.isCompleted ? 'COMPLETED' : 'UPCOMING'}',
+                  style: AppTypography.labelSmall.copyWith(
+                    color: isLive ? AppColors.textSecondary : AppColors.textTertiary,
+                    letterSpacing: 1.5,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          );
+        },
+        loading: () => Row(children: [
+          Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.textTertiary, shape: BoxShape.circle)),
+          const SizedBox(width: 8),
+          Text('LOADING...', style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary, letterSpacing: 1.5)),
+        ]),
+        error: (_, __) => const SizedBox(),
+      ),
+    );
+  }
+
+  Widget _buildNextRaceHero(SessionModel? raceSession, MeetingModel? meeting, AppTimezone timezone) {
+    // Calculate real countdown to the race session start
+    Duration countdown = Duration.zero;
+    String raceName = meeting?.meetingName ?? 'Next Grand Prix';
+    String location = meeting != null ? '${meeting.circuitShortName} · ${meeting.location}' : '';
+
+    if (raceSession?.dateStart != null) {
+      final diff = raceSession!.dateStart!.difference(_now);
+      countdown = diff.isNegative ? Duration.zero : diff;
+    }
+
+    final d = countdown.inDays;
+    final h = countdown.inHours.remainder(24).toString().padLeft(2, '0');
+    final m = countdown.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final s = countdown.inSeconds.remainder(60).toString().padLeft(2, '0');
+
+    final raceDateStr = raceSession?.dateStart != null
+        ? '${formatDateTimeInZone(raceSession!.dateStart!, timezone, 'd MMM · HH:mm')} ${timezone.displayName}'
+        : '—';
+
+    // Flag removed to prevent rendering issues on Windows
+
+    final roundStr = meeting != null ? 'NEXT RACE' : 'NEXT RACE';
 
     return Container(
       decoration: BoxDecoration(
@@ -186,98 +265,68 @@ class _HomeTabState extends State<HomeTab> {
           stops: [0.0, 0.5, 1.0],
         ),
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        border: Border.all(color: AppColors.f1Red.withOpacity(0.5), width: 1.5),
+        border: Border.all(color: AppColors.f1Red.withValues(alpha: 0.5), width: 1.5),
         boxShadow: AppShadows.redGlow,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         child: Stack(
           children: [
-            // Background decorative element
-            Positioned(
-              right: -30,
-              bottom: -30,
-              child: Opacity(
-                opacity: 0.04,
-                child: Text(
-                  race.flag,
-                  style: const TextStyle(fontSize: 180),
-                ),
-              ),
-            ),
             Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Header
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: AppColors.f1Red,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          'NEXT RACE · ROUND ${race.round}',
-                          style: AppTypography.liveLabel,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(color: AppColors.f1Red, borderRadius: BorderRadius.circular(4)),
+                        child: Text(roundStr, style: AppTypography.liveLabel),
                       ),
-                      const Spacer(),
-                      Text(race.flag, style: const TextStyle(fontSize: 24)),
                     ],
                   ),
                   const SizedBox(height: 16),
-
-                  // Race name
-                  Text(race.name, style: AppTypography.headlineMedium),
+                  Text(raceName, style: AppTypography.headlineMedium),
                   const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(Icons.location_on,
-                          size: 13, color: AppColors.textTertiary),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${race.circuit} · ${race.city}',
-                        style: AppTypography.bodySmall,
-                      ),
-                    ],
-                  ),
+                  if (location.isNotEmpty)
+                    Row(
+                      children: [
+                        const Icon(Icons.location_on, size: 13, color: AppColors.textTertiary),
+                        const SizedBox(width: 4),
+                        Text(location, style: AppTypography.bodySmall),
+                      ],
+                    ),
                   const SizedBox(height: 20),
 
                   // Countdown
                   Row(
                     children: [
-                      _countdownUnit('$days', 'DAYS'),
+                      _countdownUnit('$d', 'DAYS'),
                       _countdownSeparator(),
-                      _countdownUnit(hours, 'HRS'),
+                      _countdownUnit(h, 'HRS'),
                       _countdownSeparator(),
-                      _countdownUnit(minutes, 'MIN'),
+                      _countdownUnit(m, 'MIN'),
                       _countdownSeparator(),
-                      _countdownUnit(seconds, 'SEC'),
+                      _countdownUnit(s, 'SEC'),
                     ],
                   ),
                   const SizedBox(height: 16),
 
-                  // Race date + circuit info row
+                  // Race date
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.04),
+                      color: Colors.white.withValues(alpha: 0.04),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                          color: Colors.white.withOpacity(0.06), width: 1),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
                     ),
                     child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        _infoChip(
-                            Icons.calendar_today, race.dateRange),
-                        _dividerV(),
-                        _infoChip(Icons.speed, race.circuitLength),
-                        _dividerV(),
-                        _infoChip(Icons.loop, '${race.laps} laps'),
+                        const Icon(Icons.flag, size: 13, color: AppColors.textTertiary),
+                        const SizedBox(width: 6),
+                        Text('RACE: $raceDateStr', style: AppTypography.bodySmall),
                       ],
                     ),
                   ),
@@ -287,6 +336,132 @@ class _HomeTabState extends State<HomeTab> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildCompletedRacesRow(List<MeetingModel> meetings) {
+    final recent = meetings.reversed.take(4).toList();
+    if (recent.isEmpty) {
+      return Text('No completed races yet.', style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary));
+    }
+
+    return SizedBox(
+      height: 110,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: recent.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (_, i) => _buildCompactRaceCard(recent[i]),
+      ),
+    );
+  }
+
+  Widget _buildCompactRaceCard(MeetingModel m) {
+    String flag = AppUtils.getFlagEmoji(m.countryCode);
+
+    final dateStr = m.dateStart != null ? DateFormat('d MMM').format(m.dateStart!) : '—';
+
+    return Container(
+      width: 130,
+      decoration: BoxDecoration(
+        color: AppColors.backgroundCard,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.divider),
+      ),
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(flag, style: const TextStyle(fontSize: 18)),
+              const Spacer(),
+              Container(
+                width: 6, height: 6,
+                decoration: const BoxDecoration(color: AppColors.completed, shape: BoxShape.circle),
+              ),
+            ],
+          ),
+          const Spacer(),
+          Text(
+            m.meetingName,
+            style: AppTypography.bodySmall.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 4),
+          Text(dateStr, style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary)),
+        ],
+      ),
+    );
+  }
+
+  // Championship leader card — from Jolpi API
+  Widget _buildChampionshipLeaderCard() {
+    final standingsAsync = ref.watch(driverStandingsProvider);
+    
+    return standingsAsync.when(
+      data: (drivers) {
+        if (drivers.isEmpty) return const SizedBox.shrink();
+        final leader = drivers.first;
+        
+        final constructorId = leader.constructorId.toLowerCase();
+        Color teamColor = AppColors.f1Red;
+        if (constructorId.contains('red_bull')) teamColor = const Color(0xFF3671C6);
+        else if (constructorId.contains('mclaren')) teamColor = const Color(0xFFFF8000);
+        else if (constructorId.contains('ferrari')) teamColor = const Color(0xFFE8002D);
+        else if (constructorId.contains('mercedes')) teamColor = const Color(0xFF27F4D2);
+        else if (constructorId.contains('aston_martin')) teamColor = const Color(0xFF229971);
+        
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.backgroundCard,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: teamColor.withValues(alpha: 0.3)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44, height: 44,
+                decoration: BoxDecoration(gradient: AppColors.goldGradient, shape: BoxShape.circle),
+                child: Center(child: Text('P1', style: AppTypography.titleMedium.copyWith(color: Colors.black))),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${leader.givenName} ${leader.familyName}', style: AppTypography.headlineSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: 3),
+                    Text(leader.constructorName, style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(leader.points, style: AppTypography.displayMedium.copyWith(color: AppColors.racingGold, fontSize: 28)),
+                  Text('POINTS', style: AppTypography.labelSmall),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+      loading: () => const Center(child: CircularProgressIndicator(color: AppColors.f1Red)),
+      error: (_, __) => const SizedBox.shrink(),
+    );
+  }
+
+  Widget _buildSectionHeader(String subtitle, String title) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(subtitle, style: AppTypography.labelMedium.copyWith(letterSpacing: 2.0, color: AppColors.textSecondary)),
+        const SizedBox(height: 2),
+        Text(title, style: AppTypography.displayMedium.copyWith(fontSize: 28)),
+      ],
     );
   }
 
@@ -303,138 +478,40 @@ class _HomeTabState extends State<HomeTab> {
   Widget _countdownSeparator() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Text(
-        ':',
-        style: AppTypography.countdownNumber.copyWith(
-          color: AppColors.f1Red,
-          height: 1.1,
-        ),
-      ),
+      child: Text(':', style: AppTypography.countdownNumber.copyWith(color: AppColors.f1Red, height: 1.1)),
     );
   }
 
-  Widget _infoChip(IconData icon, String text) {
-    return Expanded(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 13, color: AppColors.textTertiary),
-          const SizedBox(width: 5),
-          Text(text, style: AppTypography.bodySmall),
-        ],
-      ),
-    );
-  }
-
-  Widget _dividerV() {
+  Widget _loadingCard({double height = 180}) {
     return Container(
-      width: 1,
-      height: 20,
-      color: AppColors.divider,
+      height: height,
+      decoration: BoxDecoration(
+        color: AppColors.backgroundCard,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: const Center(child: CircularProgressIndicator(color: AppColors.f1Red, strokeWidth: 2)),
     );
   }
 
-  Widget _buildSectionHeader(String subtitle, String title) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          subtitle,
-          style: AppTypography.labelMedium.copyWith(
-            letterSpacing: 2.0, 
-            color: AppColors.textSecondary,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          title,
-          style: AppTypography.displayMedium.copyWith(fontSize: 28),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildChampionshipLeaderCard() {
-    final leader = DummyData.championshipLeader;
-    final Color teamColor = Color(
-        int.parse('FF${leader.teamColor.replaceAll('#', '')}', radix: 16));
-
-    return TechCard(
-      accentColor: teamColor,
-      padding: EdgeInsets.zero,
-      child: Row(
+  Widget _errorCard(String msg, VoidCallback retry) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.backgroundCard,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.f1Red.withValues(alpha: 0.3)),
+      ),
+      child: Column(
         children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  // Position badge
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      gradient: AppColors.goldGradient,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: Text(
-                        'P1',
-                        style: AppTypography.titleMedium
-                            .copyWith(color: Colors.black),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  // Driver info
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(leader.flag,
-                                style: const TextStyle(fontSize: 14)),
-                            const SizedBox(width: 6),
-                            Text(leader.name,
-                                style: AppTypography.headlineSmall),
-                          ],
-                        ),
-                        const SizedBox(height: 3),
-                        Text(leader.team, style: AppTypography.bodyMedium),
-                      ],
-                    ),
-                  ),
-                  // Points
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        '${leader.points}',
-                        style: AppTypography.displayMedium
-                            .copyWith(color: AppColors.racingGold, fontSize: 28),
-                      ),
-                      Text('POINTS', style: AppTypography.labelSmall),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+          Text(msg, style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary)),
+          const SizedBox(height: 12),
+          ElevatedButton(
+            onPressed: retry,
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.f1Red),
+            child: const Text('RETRY'),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildRecentResultsRow() {
-    final recent = DummyData.completedRaces.reversed.take(4).toList();
-    return SizedBox(
-      height: 145,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: recent.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (_, i) => RaceCard(race: recent[i], isCompact: true),
       ),
     );
   }

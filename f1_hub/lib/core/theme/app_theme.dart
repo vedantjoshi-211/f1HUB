@@ -203,7 +203,7 @@ class AppTypography {
   );
 
   static TextStyle get countdownNumber => GoogleFonts.titilliumWeb(
-    fontSize: 36,
+    fontSize: 20,
     fontWeight: FontWeight.w900,
     color: AppColors.textPrimary,
     letterSpacing: 2.0,

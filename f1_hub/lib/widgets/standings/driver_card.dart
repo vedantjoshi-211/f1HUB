@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
-import '../../data/dummy_data.dart';
+import '../../data/models/driver_standing_model.dart';
+import '../../data/models/constructor_standing_model.dart';
 
 class DriverCard extends StatelessWidget {
-  final Driver driver;
+  final DriverStandingModel driver;
   final int position;
   final VoidCallback? onTap;
   final bool isCompact;
@@ -24,8 +25,18 @@ class DriverCard extends StatelessWidget {
   }
 
   Color get _teamColor {
-    final hex = driver.teamColor.replaceAll('#', '');
-    return Color(int.parse('FF$hex', radix: 16));
+    final constructorId = driver.constructorId.toLowerCase();
+    if (constructorId.contains('red_bull')) return const Color(0xFF3671C6);
+    if (constructorId.contains('mclaren')) return const Color(0xFFFF8000);
+    if (constructorId.contains('ferrari')) return const Color(0xFFE8002D);
+    if (constructorId.contains('mercedes')) return const Color(0xFF27F4D2);
+    if (constructorId.contains('aston_martin')) return const Color(0xFF229971);
+    if (constructorId.contains('alpine')) return const Color(0xFF0093CC);
+    if (constructorId.contains('haas')) return const Color(0xFFB6BABD);
+    if (constructorId.contains('williams')) return const Color(0xFF64C4FF);
+    if (constructorId.contains('sauber') || constructorId.contains('kick')) return const Color(0xFF52E252);
+    if (constructorId.contains('rb') || constructorId.contains('racing_bulls')) return const Color(0xFF6692FF);
+    return AppColors.f1Red;
   }
 
   @override
@@ -74,48 +85,28 @@ class DriverCard extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            driver.flag,
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            driver.name,
+                            '${driver.givenName} ${driver.familyName}',
                             style: AppTypography.titleMedium,
                           ),
                         ],
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        driver.team,
+                        driver.constructorName,
                         style: AppTypography.bodySmall,
                       ),
                       if (!isCompact) ...[
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            _buildStat('${driver.wins}', 'WINS'),
+                            _buildStat(driver.wins, 'WINS'),
                             const SizedBox(width: 16),
-                            _buildStat('${driver.poles}', 'POLES'),
+                            _buildStat(driver.nationality, 'NAT'),
                           ],
                         ),
                       ],
                     ],
                   ),
-                ),
-              ),
-              // Number badge
-              Container(
-                margin: const EdgeInsets.only(right: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: _teamColor.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(
-                      color: _teamColor.withOpacity(0.4), width: 1),
-                ),
-                child: Text(
-                  '#${driver.number}',
-                  style: AppTypography.labelMedium.copyWith(color: _teamColor),
                 ),
               ),
               // Points
@@ -127,7 +118,7 @@ class DriverCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '${driver.points}',
+                      driver.points,
                       style: AppTypography.headlineSmall,
                     ),
                     Text('PTS', style: AppTypography.labelSmall),
@@ -157,7 +148,7 @@ class DriverCard extends StatelessWidget {
 }
 
 class TeamCard extends StatelessWidget {
-  final Team team;
+  final ConstructorStandingModel team;
   final int position;
   final VoidCallback? onTap;
 
@@ -176,8 +167,18 @@ class TeamCard extends StatelessWidget {
   }
 
   Color get _teamColor {
-    final hex = team.teamColor.replaceAll('#', '');
-    return Color(int.parse('FF$hex', radix: 16));
+    final constructorId = team.constructorId.toLowerCase();
+    if (constructorId.contains('red_bull')) return const Color(0xFF3671C6);
+    if (constructorId.contains('mclaren')) return const Color(0xFFFF8000);
+    if (constructorId.contains('ferrari')) return const Color(0xFFE8002D);
+    if (constructorId.contains('mercedes')) return const Color(0xFF27F4D2);
+    if (constructorId.contains('aston_martin')) return const Color(0xFF229971);
+    if (constructorId.contains('alpine')) return const Color(0xFF0093CC);
+    if (constructorId.contains('haas')) return const Color(0xFFB6BABD);
+    if (constructorId.contains('williams')) return const Color(0xFF64C4FF);
+    if (constructorId.contains('sauber') || constructorId.contains('kick')) return const Color(0xFF52E252);
+    if (constructorId.contains('rb') || constructorId.contains('racing_bulls')) return const Color(0xFF6692FF);
+    return AppColors.f1Red;
   }
 
   @override
@@ -229,19 +230,12 @@ class TeamCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${team.driver1} · ${team.driver2}',
-                        style: AppTypography.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 8),
                       Row(
                         children: [
-                          _buildStat('${team.wins}', 'WINS'),
+                          _buildStat(team.wins, 'WINS'),
                           const SizedBox(width: 16),
-                          _buildStat(team.base.split(',').last.trim(), 'BASE'),
+                          _buildStat(team.nationality, 'NAT'),
                         ],
                       ),
                     ],
@@ -257,7 +251,7 @@ class TeamCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '${team.points}',
+                      team.points,
                       style: AppTypography.headlineSmall,
                     ),
                     Text('PTS', style: AppTypography.labelSmall),
