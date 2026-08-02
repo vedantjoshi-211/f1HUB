@@ -1,0 +1,20 @@
+# Admin Panel — Git Ignore
+
+# Backend
+backend/node_modules/
+backend/.env
+backend/serviceAccountKey.json
+
+# Frontend
+frontend/node_modules/
+frontend/.env
+frontend/dist/
+frontend/.env.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db

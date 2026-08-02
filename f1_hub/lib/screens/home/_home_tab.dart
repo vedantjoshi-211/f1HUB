@@ -13,8 +13,14 @@ import '../../providers/session_provider.dart';
 import '../../providers/live_timing_provider.dart';
 import '../../providers/standings_provider.dart';
 import '../../providers/timezone_provider.dart';
+import '../../providers/notification_provider.dart';
+import '../../providers/news_provider.dart';
 import '../../services/auth_service.dart';
 import '../auth/login_screen.dart';
+import '../notifications_screen.dart';
+import '../news/news_list_screen.dart';
+import '../news/news_widget.dart';
+import '../news/news_detail_screen.dart';
 
 class HomeTab extends ConsumerStatefulWidget {
   const HomeTab({super.key});
@@ -75,9 +81,29 @@ class _HomeTabState extends ConsumerState<HomeTab> {
             ],
           ),
           actions: [
-            IconButton(
-              icon: const Icon(Icons.notifications_outlined, color: AppColors.textSecondary),
-              onPressed: () {},
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.notifications_outlined, color: AppColors.textSecondary),
+                  onPressed: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen()));
+                  },
+                ),
+                if (ref.watch(unreadCountProvider) > 0)
+                  Positioned(
+                    right: 8,
+                    top: 12,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(color: AppColors.f1Red, shape: BoxShape.circle),
+                      child: Text(
+                        '${ref.watch(unreadCountProvider)}',
+                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             PopupMenuButton<AppTimezone>(
               initialValue: ref.watch(timezoneProvider),
@@ -161,6 +187,44 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                     completedMeetingsAsync.when(
                       data: (meetings) => _buildCompletedRacesRow(meetings),
                       loading: () => _loadingCard(height: 120),
+                      error: (_, __) => const SizedBox(),
+                    ),
+                    const SizedBox(height: 32),
+
+                    // --- LATEST NEWS ---
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _buildSectionHeader('LATEST', 'F1 NEWS'),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.push(context, MaterialPageRoute(builder: (_) => const NewsListScreen()));
+                          },
+                          child: const Text('SHOW MORE', style: TextStyle(color: AppColors.f1Red)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    ref.watch(newsProvider('All')).when(
+                      data: (articles) {
+                        if (articles.isEmpty) return const SizedBox();
+                        return SizedBox(
+                          height: 250,
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: articles.length > 3 ? 3 : articles.length,
+                            itemBuilder: (context, index) {
+                              return NewsCardWidget(
+                                news: articles[index],
+                                onTap: () {
+                                  Navigator.push(context, MaterialPageRoute(builder: (_) => NewsDetailScreen(news: articles[index])));
+                                },
+                              );
+                            },
+                          ),
+                        );
+                      },
+                      loading: () => _loadingCard(height: 250),
                       error: (_, __) => const SizedBox(),
                     ),
                     const SizedBox(height: 24),

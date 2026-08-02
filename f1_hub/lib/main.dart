@@ -6,14 +6,23 @@ import 'core/theme/app_theme.dart';
 import 'firebase_options.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'screens/splash/splash_screen.dart';
+import 'screens/home/home_screen.dart';
+import 'services/notification_service.dart';
+
+/// Global navigator key — used by NotificationService for deep link navigation
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   tz.initializeTimeZones();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    debugPrint('⚠️ Firebase init error: $e');
+  }
 
   // Lock to portrait
   SystemChrome.setPreferredOrientations([
@@ -24,7 +33,13 @@ void main() async {
   // Transparent system bars
   SystemChrome.setSystemUIOverlayStyle(AppTheme.systemOverlayStyle);
 
+  // Mount UI immediately (prevents black screen on startup)
   runApp(const ProviderScope(child: F1HubApp()));
+
+  // Initialize FCM notification service in background
+  NotificationService.instance.initialize(navigatorKey).catchError((e) {
+    debugPrint('⚠️ NotificationService init warning: $e');
+  });
 }
 
 class F1HubApp extends StatelessWidget {
@@ -36,6 +51,11 @@ class F1HubApp extends StatelessWidget {
       title: 'F1 HUB',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
+      navigatorKey: navigatorKey,
+      // Named routes for deep link navigation from notifications
+      routes: {
+        '/home': (context) => const HomeScreen(),
+      },
       home: const SplashScreen(),
     );
   }

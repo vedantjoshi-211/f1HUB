@@ -1,0 +1,214 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Titillium Web', sans-serif;
+    background-color: #070707;
+    color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0A0A0A;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2A2A2A;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #F51D31;
+  }
+}
+
+@layer components {
+  /* ── Card ── */
+  .f1-card {
+    @apply bg-bg-card border border-border rounded-xl p-6;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  }
+
+  /* ── Button variants ── */
+  .btn-primary {
+    @apply bg-f1-red hover:bg-f1-red-light text-white font-semibold px-5 py-2.5 rounded-lg
+           transition-all duration-200 flex items-center gap-2
+           active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+    box-shadow: 0 0 16px rgba(245, 29, 49, 0.25);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 0 20px rgba(245, 29, 49, 0.45);
+  }
+
+  .btn-secondary {
+    @apply bg-bg-elevated hover:bg-border-highlight text-text-secondary hover:text-white
+           font-semibold px-5 py-2.5 rounded-lg transition-all duration-200 
+           border border-border flex items-center gap-2 active:scale-95;
+  }
+
+  .btn-danger {
+    @apply bg-transparent hover:bg-red-950/30 text-red-400 hover:text-red-300
+           font-semibold px-4 py-2 rounded-lg transition-all duration-200 
+           border border-red-900/40 hover:border-red-700 flex items-center gap-2;
+  }
+
+  .btn-gold {
+    @apply bg-gold-gradient text-black font-bold px-5 py-2.5 rounded-lg
+           transition-all duration-200 flex items-center gap-2 active:scale-95;
+  }
+
+  /* ── Input ── */
+  .f1-input {
+    @apply bg-bg-elevated border border-border rounded-lg px-4 py-2.5 text-text-primary
+           placeholder-text-tertiary focus:outline-none focus:border-f1-red focus:ring-1
+           focus:ring-f1-red/30 transition-all duration-200 w-full;
+  }
+
+  .f1-textarea {
+    @apply f1-input resize-none;
+  }
+
+  .f1-select {
+    @apply f1-input cursor-pointer appearance-none;
+  }
+
+  .f1-label {
+    @apply text-text-secondary text-sm font-semibold mb-1.5 block tracking-wide uppercase;
+  }
+
+  /* ── Badge ── */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide uppercase;
+  }
+
+  .badge-red {
+    @apply badge bg-f1-red/20 text-f1-red border border-f1-red/30;
+  }
+
+  .badge-gold {
+    @apply badge bg-f1-gold/20 text-f1-gold border border-f1-gold/30;
+  }
+
+  .badge-teal {
+    @apply badge bg-f1-teal/20 text-f1-teal border border-f1-teal/30;
+  }
+
+  .badge-grey {
+    @apply badge bg-bg-elevated text-text-secondary border border-border;
+  }
+
+  /* ── Table ── */
+  .f1-table {
+    @apply w-full border-collapse;
+  }
+
+  .f1-table th {
+    @apply text-text-tertiary text-xs font-bold uppercase tracking-widest
+           text-left py-3 px-4 border-b border-border;
+  }
+
+  .f1-table td {
+    @apply py-3.5 px-4 border-b border-border/50 text-text-primary text-sm;
+  }
+
+  .f1-table tr:hover td {
+    @apply bg-bg-elevated/50;
+  }
+
+  /* ── Stat card ── */
+  .stat-card {
+    @apply f1-card relative overflow-hidden;
+  }
+
+  /* ── Red accent left border ── */
+  .accent-border {
+    @apply border-l-2 border-f1-red pl-4;
+  }
+
+  /* ── Sidebar nav item ── */
+  .nav-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-lg text-text-secondary
+           hover:text-text-primary hover:bg-bg-elevated transition-all duration-200
+           font-semibold text-sm cursor-pointer;
+  }
+
+  .nav-item.active {
+    @apply text-white bg-f1-red/10 border border-f1-red/20;
+  }
+
+  .nav-item.active svg {
+    @apply text-f1-red;
+  }
+
+  /* ── Glowing divider ── */
+  .glow-divider {
+    @apply w-full h-px bg-gradient-to-r from-transparent via-f1-red/40 to-transparent;
+  }
+
+  /* ── Page header ── */
+  .page-header {
+    @apply flex items-center justify-between mb-8;
+  }
+
+  .page-title {
+    @apply text-2xl font-black text-white tracking-tight;
+  }
+
+  .page-subtitle {
+    @apply text-text-tertiary text-sm mt-0.5;
+  }
+
+  /* ── Image preview ── */
+  .image-preview {
+    @apply w-full h-48 object-cover rounded-lg border border-border;
+  }
+
+  /* ── Loading spinner ── */
+  .spinner {
+    @apply animate-spin rounded-full border-2 border-border border-t-f1-red;
+  }
+
+  /* ── Notification route pill ── */
+  .route-pill {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold
+           bg-bg-elevated border border-border text-text-secondary cursor-pointer
+           hover:border-f1-red hover:text-f1-red transition-all duration-200;
+  }
+
+  .route-pill.selected {
+    @apply bg-f1-red/10 border-f1-red text-f1-red;
+  }
+}
+
+@layer utilities {
+  .text-gradient-red {
+    @apply bg-gradient-to-r from-f1-red to-f1-red-light bg-clip-text text-transparent;
+  }
+
+  .text-gradient-gold {
+    @apply bg-gradient-to-r from-f1-gold to-yellow-400 bg-clip-text text-transparent;
+  }
+
+  .glass-effect {
+    @apply bg-bg-card/80 backdrop-blur-sm border border-border;
+  }
+
+
+}

@@ -16,6 +16,19 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  bool _initialized = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+      if (args != null && args.containsKey('tabIndex')) {
+        _selectedIndex = args['tabIndex'] as int;
+      }
+      _initialized = true;
+    }
+  }
 
   List<Widget> get _screens => const [
     HomeTab(),
