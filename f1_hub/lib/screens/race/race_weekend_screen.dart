@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -10,6 +11,7 @@ import '../../data/models/stint_model.dart';
 import '../../data/models/pit_model.dart';
 import '../../data/models/driver_model.dart';
 import '../../providers/session_provider.dart';
+import '../../providers/meeting_provider.dart';
 import '../../providers/live_timing_provider.dart';
 import '../../providers/driver_provider.dart';
 import '../../providers/timezone_provider.dart';
@@ -42,17 +44,30 @@ class RaceWeekendScreen extends ConsumerWidget {
   }
 
   Widget _buildNoSession() {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.sensors_off, size: 48, color: AppColors.textTertiary),
-          const SizedBox(height: 16),
-          Text('NO ACTIVE SESSION', style: AppTypography.headlineSmall),
-          const SizedBox(height: 8),
-          Text('Check back during a race weekend.', style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary)),
-        ],
-      ),
+    return ListView(
+      children: [
+        const PitwallCountdownBanner(),
+        const SizedBox(height: 40),
+        Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.sensors_off, size: 48, color: AppColors.textTertiary),
+              const SizedBox(height: 16),
+              Text('NO ACTIVE LIVE SESSION NOW', style: AppTypography.headlineSmall),
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Text(
+                  'Check back during the live session time displayed above to see real-time timing & positions.',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -89,6 +104,9 @@ class RaceWeekendScreen extends ConsumerWidget {
 
     return CustomScrollView(
       slivers: [
+        // Mini Countdown Banner
+        const SliverToBoxAdapter(child: PitwallCountdownBanner()),
+
         // Header
     SliverToBoxAdapter(child: _buildHeroHeader(session, weatherAsync.when(data: (w) => w, loading: () => null, error: (_, __) => null), timezone)),
 
@@ -665,5 +683,158 @@ class RaceWeekendScreen extends ConsumerWidget {
       case 'WET': return const Color(0xFF0067FF);
       default: return AppColors.textSecondary;
     }
+  }
+}
+
+class PitwallCountdownBanner extends ConsumerStatefulWidget {
+  const PitwallCountdownBanner({super.key});
+
+  @override
+  ConsumerState<PitwallCountdownBanner> createState() => _PitwallCountdownBannerState();
+}
+
+class _PitwallCountdownBannerState extends ConsumerState<PitwallCountdownBanner> {
+  late Timer _timer;
+  DateTime _now = getAppNow();
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _now = getAppNow());
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final nextRaceSessionAsync = ref.watch(nextRaceSessionProvider);
+    final nextMeetingAsync = ref.watch(nextMeetingProvider);
+    final timezone = ref.watch(timezoneProvider);
+
+    return nextRaceSessionAsync.when(
+      data: (session) {
+        if (session == null) return const SizedBox.shrink();
+
+        Duration countdown = Duration.zero;
+        if (session.dateStart != null) {
+          final diff = session.dateStart!.difference(_now);
+          countdown = diff.isNegative ? Duration.zero : diff;
+        }
+
+        final d = countdown.inDays;
+        final h = countdown.inHours.remainder(24).toString().padLeft(2, '0');
+        final m = countdown.inMinutes.remainder(60).toString().padLeft(2, '0');
+        final s = countdown.inSeconds.remainder(60).toString().padLeft(2, '0');
+
+        final raceDateStr = session.dateStart != null
+            ? '${formatDateTimeInZone(session.dateStart!, timezone, 'EEE d MMM · HH:mm')} ${timezone.displayName}'
+            : '—';
+
+        final meetingName = nextMeetingAsync.asData?.value?.meetingName ?? session.countryName;
+
+        return Container(
+          margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF250808), Color(0xFF140808), Color(0xFF0F0F0F)],
+            ),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.f1Red.withOpacity(0.6), width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.f1Red.withOpacity(0.2),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              )
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.f1Red,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text('NEXT LIVE ACTION', style: AppTypography.liveLabel),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      session.sessionName.toUpperCase(),
+                      style: AppTypography.titleMedium.copyWith(color: Colors.white, fontSize: 13),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _countdownUnit('$d', 'DAYS'),
+                  _countdownSeparator(),
+                  _countdownUnit(h, 'HRS'),
+                  _countdownSeparator(),
+                  _countdownUnit(m, 'MIN'),
+                  _countdownSeparator(),
+                  _countdownUnit(s, 'SEC'),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.white.withOpacity(0.08)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.sensors, color: AppColors.f1Red, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '⚡ LIVE TELEMETRY ALERT: Real-time positions, telemetry & timing will stream live on this page starting $raceDateStr ($meetingName)!',
+                        style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary, fontSize: 11, height: 1.3),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+    );
+  }
+
+  Widget _countdownUnit(String value, String label) {
+    return Column(
+      children: [
+        Text(value, style: AppTypography.countdownNumber.copyWith(fontSize: 20)),
+        const SizedBox(height: 2),
+        Text(label, style: AppTypography.labelSmall.copyWith(fontSize: 9)),
+      ],
+    );
+  }
+
+  Widget _countdownSeparator() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Text(':', style: AppTypography.countdownNumber.copyWith(color: AppColors.f1Red, fontSize: 20, height: 1.1)),
+    );
   }
 }

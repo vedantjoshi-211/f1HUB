@@ -7,8 +7,10 @@
 //  - Local notification storage & deep link navigation
 // =============================================================================
 
+import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -28,10 +30,30 @@ class NotificationService {
   NotificationService._();
   static final NotificationService instance = NotificationService._();
 
+  static final StreamController<void> _notificationStreamController = StreamController<void>.broadcast();
+  static Stream<void> get onNotificationReceived => _notificationStreamController.stream;
+
+  static void notifyListeners() {
+    _notificationStreamController.add(null);
+  }
+
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
   final FlutterLocalNotificationsPlugin _localNotifications = FlutterLocalNotificationsPlugin();
 
-  /// Save incoming FCM message to SharedPreferences so it shows in the app notification center
+  // ---------------------------------------------------------------------------
+  // UID-scoped SharedPreferences key helper
+  // ---------------------------------------------------------------------------
+
+  /// Returns a SharedPreferences key namespaced by the current user's UID.
+  /// Falls back to 'guest' if no user is logged in.
+  /// This prevents notification data from leaking between accounts.
+  static String prefKey(String key) {
+    final uid = FirebaseAuth.instance.currentUser?.uid ?? 'guest';
+    return 'uid_${uid}_$key';
+  }
+
+  /// Save incoming FCM message to SharedPreferences so it shows in the app notification center.
+  /// Uses UID-scoped key so each account has its own notification history.
   static Future<void> saveIncomingMessageToLocal(RemoteMessage message) async {
     try {
       final title = message.notification?.title ?? message.data['title'] ?? 'F1 HUB Notification';
@@ -39,7 +61,8 @@ class NotificationService {
       if (title.isEmpty && body.isEmpty) return;
 
       final prefs = await SharedPreferences.getInstance();
-      final String? existingJson = prefs.getString('local_fcm_notifications');
+      final scopedKey = prefKey('local_fcm_notifications');
+      final String? existingJson = prefs.getString(scopedKey);
       List<dynamic> list = existingJson != null ? jsonDecode(existingJson) : [];
 
       final String notifId = message.messageId ?? 'msg_${DateTime.now().millisecondsSinceEpoch}';
@@ -63,7 +86,8 @@ class NotificationService {
       list.insert(0, newNotif);
       if (list.length > 50) list = list.sublist(0, 50);
 
-      await prefs.setString('local_fcm_notifications', jsonEncode(list));
+      await prefs.setString(scopedKey, jsonEncode(list));
+      notifyListeners();
       debugPrint('📥 Saved incoming notification to local storage: $title');
     } catch (e) {
       debugPrint('⚠️ Error saving FCM message to local: $e');
@@ -75,21 +99,10 @@ class NotificationService {
     try {
       FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-      try {
-        final settings = await _messaging.requestPermission(
-          alert: true,
-          badge: true,
-          sound: true,
-          announcement: false,
-          carPlay: false,
-        ).timeout(const Duration(seconds: 5));
-
-        if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-          debugPrint('✅ FCM permission granted');
-        }
-      } catch (e) {
-        debugPrint('⚠️ FCM requestPermission error: $e');
-      }
+      // NOTE: Permission is requested via the in-app dialog in _home_tab.dart.
+      // We intentionally do NOT call requestPermission() here to avoid
+      // showing the native Android dialog before the user has context,
+      // and to prevent a race condition with the custom permission dialog UI.
 
       try {
         await _messaging.setForegroundNotificationPresentationOptions(
@@ -143,7 +156,7 @@ class NotificationService {
         debugPrint('⚠️ Local notifications plugin init failed: $e');
       }
 
-      _registerToken();
+      registerToken();
 
       // Handle terminated launch
       _messaging.getInitialMessage().then((initialMessage) {
@@ -199,7 +212,7 @@ class NotificationService {
     }
   }
 
-  Future<void> _registerToken() async {
+  Future<void> registerToken() async {
     try {
       final token = await _messaging.getToken().timeout(const Duration(seconds: 5));
       if (token == null) return;
@@ -210,22 +223,47 @@ class NotificationService {
     }
   }
 
+  /// Deregister the FCM token from the backend when the user signs out.
+  /// This prevents notifications from being delivered to the old account's session.
+  Future<void> deregisterToken({required String email}) async {
+    try {
+      final token = await _messaging.getToken().timeout(const Duration(seconds: 5));
+      if (token == null) return;
+      await http
+          .post(
+            Uri.parse('${ApiConfig.backendUrl}/api/users/deregister'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'fcmToken': token, 'email': email}),
+          )
+          .timeout(const Duration(seconds: 5));
+      debugPrint('✅ FCM token deregistered from backend');
+    } catch (e) {
+      debugPrint('⚠️ FCM token deregistration skipped: $e');
+    }
+  }
+
   Future<void> _sendTokenToBackend(String token) async {
     try {
+      final user = FirebaseAuth.instance.currentUser;
+      final payload = {
+        'fcmToken': token,
+        'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+        'appVersion': '1.0.0',
+      };
+      if (user?.email != null && user!.email!.isNotEmpty) {
+        payload['email'] = user.email!;
+      }
+
       final response = await http
           .post(
             Uri.parse('${ApiConfig.backendUrl}/api/users/register'),
             headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({
-              'fcmToken': token,
-              'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
-              'appVersion': '1.0.0',
-            }),
+            body: jsonEncode(payload),
           )
           .timeout(const Duration(seconds: 5));
 
       if (response.statusCode == 200) {
-        debugPrint('✅ FCM token registered with backend');
+        debugPrint('✅ FCM token & user details registered with backend');
       }
     } catch (e) {
       debugPrint('⚠️ Backend token registration unreachable: $e');

@@ -51,6 +51,7 @@ const Users = () => {
 
   const filtered = data?.users?.filter(u =>
     !search || u.fcmToken.toLowerCase().includes(search.toLowerCase()) ||
+    (u.email && u.email.toLowerCase().includes(search.toLowerCase())) ||
     u.platform?.toLowerCase().includes(search.toLowerCase()) ||
     u.deviceModel?.toLowerCase().includes(search.toLowerCase())
   ) || [];
@@ -60,14 +61,14 @@ const Users = () => {
       <div className="page-header">
         <div>
           <h1 className="page-title">Registered Users</h1>
-          <p className="page-subtitle">FCM device tokens from the Flutter app</p>
+          <p className="page-subtitle">FCM device tokens & accounts from the Flutter app</p>
         </div>
       </div>
 
       {/* Stats row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="f1-card border border-f1-teal/20">
-          <p className="text-text-tertiary text-xs font-bold uppercase tracking-widest">Total Devices</p>
+          <p className="text-text-tertiary text-xs font-bold uppercase tracking-widest">Registered Users</p>
           <p className="text-3xl font-black text-white mt-1">{stats?.total ?? 0}</p>
         </div>
         <div className="f1-card border border-f1-gold/20">
@@ -89,7 +90,7 @@ const Users = () => {
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
         <input
           type="text"
-          placeholder="Search by token, platform, device..."
+          placeholder="Search by email, token, platform, device..."
           value={search}
           onChange={e => setSearch(e.target.value)}
           className="f1-input pl-10"
@@ -114,6 +115,7 @@ const Users = () => {
               <thead>
                 <tr>
                   <th>Platform</th>
+                  <th>User Email</th>
                   <th>FCM Token</th>
                   <th>Device</th>
                   <th>Last Active</th>
@@ -127,6 +129,11 @@ const Users = () => {
                     <td>
                       <span className={`badge ${platformBadge(user.platform)}`}>
                         {platformIcon(user.platform)} {user.platform}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="text-white text-sm font-medium">
+                        {user.email || <span className="text-text-tertiary text-xs italic">Not signed in</span>}
                       </span>
                     </td>
                     <td>

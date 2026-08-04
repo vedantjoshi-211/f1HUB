@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'notification_service.dart';
 
 class AuthService {
   static final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -31,6 +32,7 @@ class AuthService {
         email: email.trim(),
         password: password.trim(),
       );
+      NotificationService.instance.registerToken();
       return null; // success
     } on FirebaseAuthException catch (e) {
       if (e.code == 'user-not-found' || e.code == 'invalid-credential') {
@@ -57,6 +59,7 @@ class AuthService {
         email: email.trim(),
         password: password.trim(),
       );
+      NotificationService.instance.registerToken();
       return null; // success
     } on FirebaseAuthException catch (e) {
       if (e.code == 'weak-password') {
@@ -92,6 +95,7 @@ class AuthService {
       );
 
       await _auth.signInWithCredential(credential);
+      NotificationService.instance.registerToken();
       return null; // success
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) {
@@ -110,6 +114,15 @@ class AuthService {
   // ---------------------------------------------------------------------------
 
   static Future<void> signOut() async {
+    try {
+      final email = _auth.currentUser?.email;
+      if (email != null && email.isNotEmpty) {
+        // Deregister FCM token from backend so old account stops receiving notifications
+        await NotificationService.instance.deregisterToken(email: email);
+      }
+    } catch (e) {
+      // Non-critical — proceed with sign-out regardless
+    }
     await Future.wait([
       _auth.signOut(),
       GoogleSignIn.instance.signOut(),

@@ -8,6 +8,11 @@ const userSchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
+    email: {
+      type: String,
+      default: null,
+      index: true,
+    },
     platform: {
       type: String,
       enum: ['android', 'ios', 'web', 'unknown'],

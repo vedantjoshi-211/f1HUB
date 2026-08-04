@@ -24,7 +24,9 @@ class NewsDetailScreen extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.share),
                 onPressed: () {
-                  Share.share('${news.title}\nRead more on F1 HUB!');
+                  Share.share(
+                    '${news.title}\n\nTo view the full article, download the app:\nhttps://f1hub.app',
+                  );
                 },
               ),
             ],

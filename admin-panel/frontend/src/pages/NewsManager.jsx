@@ -6,6 +6,7 @@ import {
   Newspaper, CheckCircle, Clock, Image
 } from 'lucide-react';
 import { newsApi } from '../services/api';
+import Pagination from '../components/Pagination';
 import toast from 'react-hot-toast';
 
 const CATEGORIES = ['all', 'Race', 'Tech', 'Transfer', 'General', 'Qualifying', 'Practice'];
@@ -208,28 +209,14 @@ const NewsManager = () => {
         )}
 
         {/* Pagination */}
-        {data?.pagination && data.pagination.pages > 1 && (
-          <div className="flex items-center justify-between px-6 py-4 border-t border-border">
-            <p className="text-text-tertiary text-xs">
-              Page {data.pagination.page} of {data.pagination.pages} · {data.pagination.total} articles
-            </p>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setPage(p => Math.max(1, p - 1))}
-                disabled={page === 1}
-                className="btn-secondary text-xs py-1.5 px-3 disabled:opacity-40"
-              >
-                Previous
-              </button>
-              <button
-                onClick={() => setPage(p => Math.min(data.pagination.pages, p + 1))}
-                disabled={page === data.pagination.pages}
-                className="btn-secondary text-xs py-1.5 px-3 disabled:opacity-40"
-              >
-                Next
-              </button>
-            </div>
-          </div>
+        {data?.pagination && (
+          <Pagination
+            page={page}
+            totalPages={data.pagination.pages}
+            totalItems={data.pagination.total}
+            itemName="articles"
+            setPage={setPage}
+          />
         )}
       </div>
 

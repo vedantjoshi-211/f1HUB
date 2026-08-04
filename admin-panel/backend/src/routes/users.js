@@ -10,23 +10,28 @@ const User = require('../models/User');
  */
 router.post('/register', async (req, res) => {
   try {
-    const { fcmToken, platform, deviceModel, appVersion } = req.body;
+    const { fcmToken, email, platform, deviceModel, appVersion } = req.body;
 
     if (!fcmToken) {
       return res.status(400).json({ error: 'FCM token is required' });
     }
 
     // Upsert: create or update existing token
+    const updateData = {
+      fcmToken,
+      platform: platform || 'unknown',
+      deviceModel,
+      appVersion,
+      lastActive: new Date(),
+      isActive: true,
+    };
+    if (email !== undefined) {
+      updateData.email = email;
+    }
+
     const user = await User.findOneAndUpdate(
       { fcmToken },
-      {
-        fcmToken,
-        platform: platform || 'unknown',
-        deviceModel,
-        appVersion,
-        lastActive: new Date(),
-        isActive: true,
-      },
+      updateData,
       { upsert: true, new: true, setDefaultsOnInsert: true }
     );
 
@@ -73,11 +78,26 @@ router.get('/', authMiddleware, async (req, res) => {
 router.get('/stats', authMiddleware, async (req, res) => {
   try {
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-    const [total, activeThisWeek, platformStats] = await Promise.all([
-      User.countDocuments(),
+    const [activeThisWeek, platformStats] = await Promise.all([
       User.countDocuments({ lastActive: { $gte: sevenDaysAgo } }),
       User.aggregate([{ $group: { _id: '$platform', count: { $sum: 1 } } }]),
     ]);
+
+    let total = 0;
+    try {
+      const admin = require('firebase-admin');
+      if (admin.apps.length > 0) {
+        const listUsersResult = await admin.auth().listUsers();
+        total = listUsersResult.users.length;
+      } else {
+        const emails = await User.distinct('email', { email: { $ne: null } });
+        total = emails.length;
+      }
+    } catch (e) {
+      console.warn("Could not fetch firebase users count", e);
+      const emails = await User.distinct('email', { email: { $ne: null } });
+      total = emails.length;
+    }
 
     res.json({ total, activeThisWeek, platformStats });
   } catch (error) {

@@ -15,7 +15,7 @@ enum AppTimezone {
 
 class TimezoneNotifier extends Notifier<AppTimezone> {
   @override
-  AppTimezone build() => AppTimezone.local;
+  AppTimezone build() => AppTimezone.ist;
 
   void setTimezone(AppTimezone timezone) {
     state = timezone;

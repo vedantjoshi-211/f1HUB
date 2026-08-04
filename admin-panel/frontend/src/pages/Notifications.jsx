@@ -7,6 +7,7 @@ import {
 import { notificationsApi } from '../services/api';
 import ImageUploader from '../components/ImageUploader';
 import NavigationPicker from '../components/NavigationPicker';
+import Pagination from '../components/Pagination';
 import toast from 'react-hot-toast';
 
 const defaultForm = {
@@ -23,9 +24,10 @@ const Notifications = () => {
   const [form, setForm] = useState(defaultForm);
   const [showImage, setShowImage] = useState(false);
 
+  const [page, setPage] = useState(1);
   const { data: notifData, isLoading } = useQuery({
-    queryKey: ['notifications'],
-    queryFn: () => notificationsApi.list({ limit: 50 }).then(r => r.data),
+    queryKey: ['notifications', page],
+    queryFn: () => notificationsApi.list({ limit: 10, page }).then(r => r.data),
   });
 
   const { data: stats } = useQuery({
@@ -256,6 +258,17 @@ const Notifications = () => {
                   </div>
                 ))}
               </div>
+            )}
+
+            {/* Pagination */}
+            {notifData?.pagination && (
+              <Pagination
+                page={page}
+                totalPages={notifData.pagination.pages}
+                totalItems={notifData.pagination.total}
+                itemName="notifications"
+                setPage={setPage}
+              />
             )}
           </div>
         </div>

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/time_utils.dart';
 import '../../core/utils/app_utils.dart';
@@ -15,12 +16,13 @@ import '../../providers/standings_provider.dart';
 import '../../providers/timezone_provider.dart';
 import '../../providers/notification_provider.dart';
 import '../../providers/news_provider.dart';
-import '../../services/auth_service.dart';
-import '../auth/login_screen.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import '../../services/notification_service.dart';
 import '../notifications_screen.dart';
 import '../news/news_list_screen.dart';
 import '../news/news_widget.dart';
 import '../news/news_detail_screen.dart';
+import '../profile/profile_screen.dart';
 
 class HomeTab extends ConsumerStatefulWidget {
   const HomeTab({super.key});
@@ -40,12 +42,223 @@ class _HomeTabState extends ConsumerState<HomeTab> {
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() => _now = getAppNow());
     });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkNotificationPermission();
+    });
+  }
+
+  Future<void> _checkNotificationPermission() async {
+    try {
+      final settings = await FirebaseMessaging.instance.getNotificationSettings();
+      final status = settings.authorizationStatus;
+      // Only show the dialog if not yet granted
+      if (status != AuthorizationStatus.authorized &&
+          status != AuthorizationStatus.provisional) {
+        if (!mounted) return;
+        _showPermissionDialog(alreadyDenied: status == AuthorizationStatus.denied);
+      }
+    } catch (e) {
+      debugPrint('⚠️ Error checking notification settings: $e');
+    }
+  }
+
+  void _showPermissionDialog({bool alreadyDenied = false}) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.backgroundCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: AppColors.f1Red.withValues(alpha: 0.5), width: 1.5),
+        ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.f1Red.withValues(alpha: 0.2),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.notifications_active, color: AppColors.f1Red, size: 24),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text(
+                'ENABLE NOTIFICATIONS',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.0,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Allow notifications for latest updates!',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              alreadyDenied
+                  ? 'Notifications are currently blocked. Please go to Settings › Apps › F1 HUB › Notifications to enable them.'
+                  : 'Get instant alerts for breaking F1 news, live race updates, qualifying results, and paddock highlights directly on your device.',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text(
+              'NOT NOW',
+              style: TextStyle(color: AppColors.textTertiary, fontWeight: FontWeight.bold),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.f1Red,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            ),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              if (alreadyDenied) {
+                // Permission already denied — Android won't show system dialog again.
+                // Guide user to device settings instead.
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Go to Settings › Apps › F1 HUB › Notifications to enable'),
+                      duration: Duration(seconds: 5),
+                      backgroundColor: Color(0xFF1A1A1A),
+                    ),
+                  );
+                }
+              } else {
+                // First time — show the native system permission dialog.
+                try {
+                  final settings = await FirebaseMessaging.instance.requestPermission(
+                    alert: true,
+                    badge: true,
+                    sound: true,
+                  );
+                  if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+                    NotificationService.instance.registerToken();
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Notifications enabled! 🏎️'),
+                          backgroundColor: Colors.green,
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    }
+                  } else if (settings.authorizationStatus == AuthorizationStatus.denied) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Go to Settings › Apps › F1 HUB › Notifications to enable'),
+                          duration: Duration(seconds: 5),
+                          backgroundColor: Color(0xFF1A1A1A),
+                        ),
+                      );
+                    }
+                  }
+                } catch (e) {
+                  debugPrint('⚠️ Error requesting notification permission: $e');
+                }
+              }
+            },
+            child: Text(
+              alreadyDenied ? 'OPEN SETTINGS' : 'ALLOW',
+              style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.0),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   void dispose() {
     _timer.cancel();
     super.dispose();
+  }
+
+  /// Builds a circular avatar for the app bar showing user photo or initials.
+  Widget _buildProfileAvatar() {
+    final user = FirebaseAuth.instance.currentUser;
+    final photoUrl = user?.photoURL;
+
+    String initials = 'F';
+    if (user?.displayName != null && user!.displayName!.isNotEmpty) {
+      final parts = user.displayName!.trim().split(' ');
+      if (parts.length >= 2) {
+        initials = '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+      } else if (parts.first.isNotEmpty) {
+        initials = parts.first[0].toUpperCase();
+      }
+    } else if (user?.email != null && user!.email!.contains('@')) {
+      initials = user.email!.split('@').first[0].toUpperCase();
+    }
+
+    return Container(
+      width: 32,
+      height: 32,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.f1Red.withOpacity(0.8), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.f1Red.withOpacity(0.25),
+            blurRadius: 8,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: ClipOval(
+        child: photoUrl != null
+            ? Image.network(
+                photoUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => _buildInitialsCircle(initials),
+              )
+            : _buildInitialsCircle(initials),
+      ),
+    );
+  }
+
+  Widget _buildInitialsCircle(String initials) {
+    return Container(
+      color: const Color(0xFF1A0000),
+      child: Center(
+        child: Text(
+          initials,
+          style: AppTypography.labelSmall.copyWith(
+            color: AppColors.f1Red,
+            fontWeight: FontWeight.w900,
+            fontSize: 11,
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -81,29 +294,54 @@ class _HomeTabState extends ConsumerState<HomeTab> {
             ],
           ),
           actions: [
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.notifications_outlined, color: AppColors.textSecondary),
-                  onPressed: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen()));
-                  },
-                ),
-                if (ref.watch(unreadCountProvider) > 0)
-                  Positioned(
-                    right: 8,
-                    top: 12,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(color: AppColors.f1Red, shape: BoxShape.circle),
-                      child: Text(
-                        '${ref.watch(unreadCountProvider)}',
-                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                      ),
+            Builder(
+              builder: (context) {
+                final unreadCount = ref.watch(unreadCountProvider);
+                return Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    IconButton(
+                      tooltip: 'Notifications',
+                      icon: const Icon(Icons.notifications_outlined, color: AppColors.textPrimary, size: 24),
+                      onPressed: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen()));
+                      },
                     ),
-                  ),
-              ],
+                    if (unreadCount > 0)
+                      Positioned(
+                        right: 8,
+                        top: 10,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: AppColors.f1Red,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.backgroundPrimary, width: 1.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.f1Red.withOpacity(0.6),
+                                blurRadius: 6,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                          ),
+                          constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                          child: Center(
+                            child: Text(
+                              unreadCount > 99 ? '99+' : '$unreadCount',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                height: 1.0,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
             PopupMenuButton<AppTimezone>(
               initialValue: ref.watch(timezoneProvider),
@@ -121,25 +359,28 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                 ref.read(timezoneProvider.notifier).setTimezone(tz);
               },
               itemBuilder: (BuildContext context) {
-                return AppTimezone.values.map((AppTimezone tz) {
-                  return PopupMenuItem<AppTimezone>(
-                    value: tz,
-                    child: Text(tz.displayName, style: const TextStyle(color: Colors.white)),
-                  );
-                }).toList();
+                return [
+                  const PopupMenuItem<AppTimezone>(
+                    enabled: false,
+                    child: Text('TIME ZONES', style: TextStyle(color: AppColors.textTertiary, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+                  ),
+                  ...AppTimezone.values.map((AppTimezone tz) {
+                    return PopupMenuItem<AppTimezone>(
+                      value: tz,
+                      child: Text(tz.displayName, style: const TextStyle(color: Colors.white)),
+                    );
+                  }),
+                ];
               },
             ),
             IconButton(
-              icon: const Icon(Icons.logout, color: AppColors.f1Red),
-              tooltip: 'Sign Out',
-              onPressed: () async {
-                await AuthService.signOut();
-                if (context.mounted) {
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(builder: (_) => const LoginScreen()),
-                    (route) => false,
-                  );
-                }
+              tooltip: 'My Profile',
+              icon: _buildProfileAvatar(),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                );
               },
             ),
           ],
@@ -262,13 +503,16 @@ class _HomeTabState extends ConsumerState<HomeTab> {
 
           return Row(
             children: [
-              Container(
-                width: 6, height: 6,
-                decoration: BoxDecoration(
-                  color: isLive ? AppColors.f1Red : AppColors.textTertiary,
-                  shape: BoxShape.circle,
+              if (session.isCompleted)
+                const Icon(Icons.check_circle, color: Color(0xFF52E252), size: 12)
+              else
+                Container(
+                  width: 6, height: 6,
+                  decoration: BoxDecoration(
+                    color: isLive ? AppColors.f1Red : AppColors.textTertiary,
+                    shape: BoxShape.circle,
+                  ),
                 ),
-              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -440,10 +684,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
             children: [
               Text(flag, style: const TextStyle(fontSize: 18)),
               const Spacer(),
-              Container(
-                width: 6, height: 6,
-                decoration: const BoxDecoration(color: AppColors.completed, shape: BoxShape.circle),
-              ),
+              const Icon(Icons.check_circle, color: Color(0xFF52E252), size: 14),
             ],
           ),
           const Spacer(),

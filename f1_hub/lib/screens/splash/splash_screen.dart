@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/theme/app_theme.dart';
+import '../../services/auth_service.dart';
 import '../auth/login_screen.dart';
 import '../home/home_screen.dart';
 
@@ -123,12 +124,28 @@ class _SplashScreenState extends State<SplashScreen>
     _navigateAfterSplash();
   }
 
-  void _navigateAfterSplash() {
+  Future<void> _navigateAfterSplash() async {
+    Widget destination = const LoginScreen();
     final user = FirebaseAuth.instance.currentUser;
-    final destination = user != null
-        ? const HomeScreen()
-        : const LoginScreen();
 
+    if (user != null) {
+      try {
+        // Force reload user status from Firebase server
+        await user.reload();
+        final refreshedUser = FirebaseAuth.instance.currentUser;
+        if (refreshedUser != null) {
+          destination = const HomeScreen();
+        } else {
+          await AuthService.signOut();
+        }
+      } catch (e) {
+        debugPrint('⚠️ User reload failed (account deleted/invalid): $e');
+        await AuthService.signOut();
+        destination = const LoginScreen();
+      }
+    }
+
+    if (!mounted) return;
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         pageBuilder: (_, __, ___) => destination,

@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import '../../core/theme/app_theme.dart';
 import '../../providers/notification_provider.dart';
+import '../../providers/news_provider.dart';
+import '../models/news_model.dart';
 import 'news/news_list_screen.dart';
+import 'news/news_detail_screen.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -18,8 +21,23 @@ class NotificationsScreen extends ConsumerWidget {
         backgroundColor: AppColors.backgroundPrimary,
         appBar: AppBar(
           backgroundColor: AppColors.backgroundPrimary,
+          elevation: 0,
           title: Text('NOTIFICATIONS', style: AppTypography.displayMedium),
           actions: [
+            if (unreadCount > 0)
+              IconButton(
+                tooltip: 'Mark All as Read',
+                icon: const Icon(Icons.done_all, color: AppColors.f1Red),
+                onPressed: () {
+                  ref.read(notificationProvider.notifier).markAllAsRead();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('All notifications marked as read'),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                },
+              ),
             IconButton(
               tooltip: 'Clear All',
               icon: const Icon(Icons.delete_sweep_outlined, color: AppColors.textSecondary),
@@ -63,7 +81,7 @@ class NotificationsScreen extends ConsumerWidget {
                     if (unreadCount > 0) ...[
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
                           color: AppColors.f1Red,
                           borderRadius: BorderRadius.circular(10),
@@ -131,110 +149,171 @@ class NotificationsScreen extends ConsumerWidget {
           return ListView.separated(
             padding: const EdgeInsets.all(16),
             itemCount: filtered.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
+            separatorBuilder: (_, __) => const SizedBox(height: 14),
             itemBuilder: (context, index) {
               final n = filtered[index];
-              return InkWell(
-                onTap: () {
-                  // Mark as read
-                  ref.read(notificationProvider.notifier).markAsRead(n.id);
+              final isNews = n.type == 'news' || (n.navigationRoute != null && n.navigationRoute!.contains('/news'));
 
-                  // Handle Navigation
-                  final route = n.navigationRoute;
-                  if (route != null) {
-                    if (route == '/news' || route == '/news/detail' || n.type == 'news') {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const NewsListScreen()),
-                      );
-                    }
-                  }
-                },
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: n.isRead ? AppColors.backgroundCard : AppColors.backgroundElevated,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: n.isRead ? AppColors.divider : AppColors.f1Red.withValues(alpha: 0.4),
-                    ),
+              return Container(
+                decoration: BoxDecoration(
+                  color: n.isRead ? AppColors.backgroundCard : const Color(0xFF1B1414),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: n.isRead ? AppColors.divider : AppColors.f1Red.withOpacity(0.5),
+                    width: n.isRead ? 1 : 1.5,
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: n.isRead
-                              ? AppColors.divider.withValues(alpha: 0.3)
-                              : AppColors.f1Red.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
+                  boxShadow: n.isRead
+                      ? []
+                      : [
+                          BoxShadow(
+                            color: AppColors.f1Red.withOpacity(0.15),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          )
+                        ],
+                ),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Header row: Icon, Category Badge, Time ago
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: isNews
+                                ? AppColors.f1Red.withOpacity(0.2)
+                                : Colors.white.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Icon(
+                            isNews ? Icons.newspaper : Icons.notifications_active_outlined,
+                            color: isNews ? AppColors.f1Red : AppColors.textSecondary,
+                            size: 16,
+                          ),
                         ),
-                        child: Icon(
-                          n.isRead ? Icons.notifications_none : Icons.notifications_active,
-                          color: n.isRead ? AppColors.textTertiary : AppColors.f1Red,
-                          size: 20,
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: isNews ? AppColors.f1Red.withOpacity(0.15) : AppColors.divider,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            isNews ? 'NEWS ARTICLE' : 'NOTIFICATION',
+                            style: AppTypography.labelSmall.copyWith(
+                              color: isNews ? AppColors.f1Red : AppColors.textSecondary,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1,
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        const Spacer(),
+                        Row(
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    n.title,
-                                    style: AppTypography.titleMedium.copyWith(
-                                      fontWeight: n.isRead ? FontWeight.normal : FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                                if (!n.isRead)
-                                  Container(
-                                    width: 8,
-                                    height: 8,
-                                    margin: const EdgeInsets.only(left: 8),
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.f1Red,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
+                            const Icon(Icons.access_time, size: 12, color: AppColors.textTertiary),
+                            const SizedBox(width: 4),
                             Text(
-                              n.body,
-                              style: AppTypography.bodySmall.copyWith(
-                                color: n.isRead ? AppColors.textTertiary : AppColors.textSecondary,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                const Icon(Icons.access_time, size: 10, color: AppColors.textTertiary),
-                                const SizedBox(width: 4),
-                                Text(
-                                  timeago.format(n.createdAt),
-                                  style: const TextStyle(color: AppColors.textTertiary, fontSize: 10),
-                                ),
-                                if (n.type == 'news') ...[
-                                  const Spacer(),
-                                  const Text(
-                                    'TAP TO READ ARTICLE ›',
-                                    style: TextStyle(color: AppColors.f1Red, fontSize: 10, fontWeight: FontWeight.bold),
-                                  ),
-                                ],
-                              ],
+                              timeago.format(n.createdAt),
+                              style: const TextStyle(color: AppColors.textTertiary, fontSize: 11),
                             ),
                           ],
                         ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Title
+                    Text(
+                      n.title,
+                      style: AppTypography.titleMedium.copyWith(
+                        fontSize: 16,
+                        fontWeight: n.isRead ? FontWeight.w600 : FontWeight.bold,
+                        color: Colors.white,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 6),
+
+                    // Body
+                    Text(
+                      n.body,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: n.isRead ? AppColors.textTertiary : AppColors.textSecondary,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Actions Row: VIEW Button & Mark as Read Button
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        if (isNews)
+                          ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.f1Red,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              elevation: 2,
+                            ),
+                            icon: const Icon(Icons.menu_book, size: 15),
+                            label: const Text(
+                              'VIEW ARTICLE',
+                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+                            ),
+                            onPressed: () {
+                              ref.read(notificationProvider.notifier).markAsRead(n.id);
+
+                              // Check if we can find the matching news in newsProvider
+                              final allArticles = ref.read(newsProvider('All')).value ?? [];
+                              NewsModel? match;
+                              for (final art in allArticles) {
+                                if (art.title.toLowerCase().contains(n.title.toLowerCase()) ||
+                                    n.title.toLowerCase().contains(art.title.toLowerCase())) {
+                                  match = art;
+                                  break;
+                                }
+                              }
+
+                              if (match != null) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => NewsDetailScreen(news: match!)),
+                                );
+                              } else {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const NewsListScreen()),
+                                );
+                              }
+                            },
+                          )
+                        else
+                          const SizedBox(),
+
+                        if (!n.isRead)
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.textSecondary,
+                              side: const BorderSide(color: AppColors.divider),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                            icon: const Icon(Icons.check_circle_outline, size: 14, color: AppColors.textSecondary),
+                            label: const Text(
+                              'Mark as Read',
+                              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                            ),
+                            onPressed: () {
+                              ref.read(notificationProvider.notifier).markAsRead(n.id);
+                            },
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
               );
             },

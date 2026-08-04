@@ -109,7 +109,7 @@ const Dashboard = () => {
         />
         <StatCard
           icon={Users}
-          label="Registered Devices"
+          label="Registered Users"
           value={userStats?.total}
           sub={`${userStats?.activeThisWeek ?? 0} active this week`}
           color="teal"
