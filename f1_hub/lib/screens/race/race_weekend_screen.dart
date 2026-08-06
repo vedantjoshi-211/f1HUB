@@ -16,6 +16,8 @@ import '../../providers/live_timing_provider.dart';
 import '../../providers/driver_provider.dart';
 import '../../providers/timezone_provider.dart';
 import '../../core/utils/time_utils.dart';
+import '../../core/utils/app_utils.dart';
+import '../../widgets/common/podium_widget.dart';
 
 class RaceWeekendScreen extends ConsumerWidget {
   const RaceWeekendScreen({super.key});
@@ -111,10 +113,10 @@ class RaceWeekendScreen extends ConsumerWidget {
     SliverToBoxAdapter(child: _buildHeroHeader(session, weatherAsync.when(data: (w) => w, loading: () => null, error: (_, __) => null), timezone)),
 
         // 1. Live Positions
-        _buildSectionHeader('LIVE POSITIONS'),
+        _buildSectionHeader(session.isCompleted ? 'FINAL CLASSIFICATION' : 'LIVE POSITIONS'),
         SliverToBoxAdapter(
           child: positionsAsync.when(
-            data: (positions) => _buildPositionsList(positions, driversAsync.when(data: (d) => d, loading: () => [], error: (_, __) => [])),
+            data: (positions) => _buildPositionsList(positions, driversAsync.when(data: (d) => d, loading: () => [], error: (_, __) => []), session),
             loading: () => const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator(color: AppColors.f1Red))),
             error: (e, _) => Padding(padding: const EdgeInsets.all(16), child: Text('Error: $e', style: const TextStyle(color: AppColors.textSecondary))),
           ),
@@ -377,41 +379,67 @@ class RaceWeekendScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildPositionsList(List<PositionModel> positions, List<DriverModel> drivers) {
+  Widget _buildPositionsList(List<PositionModel> positions, List<DriverModel> drivers, SessionModel session) {
     if (positions.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(16),
         child: Text(
-          'No live position data available.',
+          'No position data available.',
           style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
         ),
       );
     }
 
     final driverMap = {for (final d in drivers) d.driverNumber: d};
+    final bool showPodium = session.isCompleted && 
+        (session.sessionName.toLowerCase().contains('race') || session.sessionName.toLowerCase().contains('sprint')) &&
+        positions.length >= 3;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
-        children: positions.take(20).map((p) {
-          final driver = driverMap[p.driverNumber];
-          final teamColor = _parseColor(driver?.teamColour);
-          final posColor = p.position == 1
-              ? AppColors.racingGold
-              : p.position == 2
-                  ? AppColors.racingSilver
-                  : p.position == 3
-                      ? AppColors.racingBronze
-                      : AppColors.textSecondary;
-
-          return Container(
-            margin: const EdgeInsets.only(bottom: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: AppColors.backgroundCard,
-              borderRadius: BorderRadius.circular(8),
-              border: Border(left: BorderSide(color: teamColor ?? AppColors.divider, width: 3)),
+        children: [
+          if (showPodium) ...[
+            Builder(
+              builder: (context) {
+                final top3 = positions.take(3).toList();
+                final podiumDrivers = top3.map((p) {
+                  final driver = driverMap[p.driverNumber];
+                  final teamColor = _parseColor(driver?.teamColour) ?? AppColors.textSecondary;
+                  return PodiumDriver(
+                    firstName: driver?.firstName ?? '',
+                    lastName: driver?.lastName ?? '',
+                    teamColor: teamColor,
+                    pointsOrTime: p.position.toString(),
+                    pointsLabel: 'POS',
+                    flagEmoji: AppUtils.getFlagEmoji(driver?.countryCode ?? ''),
+                    position: p.position,
+                  );
+                }).toList();
+                return PodiumWidget(drivers: podiumDrivers);
+              },
             ),
+            const SizedBox(height: 16),
+          ],
+          ...positions.skip(showPodium ? 3 : 0).take(20).map((p) {
+            final driver = driverMap[p.driverNumber];
+            final teamColor = _parseColor(driver?.teamColour);
+            final posColor = p.position == 1
+                ? AppColors.racingGold
+                : p.position == 2
+                    ? AppColors.racingSilver
+                    : p.position == 3
+                        ? AppColors.racingBronze
+                        : AppColors.textSecondary;
+
+            return Container(
+              margin: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.backgroundCard,
+                borderRadius: BorderRadius.circular(8),
+                border: Border(left: BorderSide(color: teamColor ?? AppColors.divider, width: 3)),
+              ),
             child: Row(
               children: [
                 SizedBox(
@@ -450,6 +478,7 @@ class RaceWeekendScreen extends ConsumerWidget {
             ),
           );
         }).toList(),
+        ],
       ),
     );
   }

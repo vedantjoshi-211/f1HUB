@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../widgets/common/grid_pit_card.dart';
+import '../../widgets/common/podium_widget.dart';
+import '../../core/utils/app_utils.dart';
 import '../../providers/standings_provider.dart';
 import '../../data/models/driver_standing_model.dart';
 
@@ -115,7 +117,7 @@ class _StandingsScreenState extends ConsumerState<StandingsScreen>
         return ListView(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           children: [
-            _buildLeaderCard(drivers),
+            _buildPodiumCard(drivers),
             const SizedBox(height: 16),
             _buildDriversFullOrder(drivers),
             const SizedBox(height: 32),
@@ -142,93 +144,26 @@ class _StandingsScreenState extends ConsumerState<StandingsScreen>
     return AppColors.f1Red;
   }
 
-  Widget _buildLeaderCard(List<DriverStandingModel> drivers) {
+  Widget _buildPodiumCard(List<DriverStandingModel> drivers) {
     if (drivers.isEmpty) return const SizedBox.shrink();
-    
-    final leader = drivers[0];
-    final second = drivers.length > 1 ? drivers[1] : null;
-    
-    final leaderPoints = double.tryParse(leader.points) ?? 0;
-    final secondPoints = second != null ? (double.tryParse(second.points) ?? 0) : 0;
-    final gap = leaderPoints - secondPoints;
 
-    final leaderTeamColor = _getTeamColor(leader.constructorId);
-    final secondTeamColor = second != null ? _getTeamColor(second.constructorId) : Colors.grey;
+    final podiumDrivers = <PodiumDriver>[];
+    for (int i = 0; i < drivers.length && i < 3; i++) {
+      final d = drivers[i];
+      podiumDrivers.add(
+        PodiumDriver(
+          firstName: d.givenName,
+          lastName: d.familyName,
+          teamColor: _getTeamColor(d.constructorId),
+          pointsOrTime: d.points,
+          pointsLabel: 'PTS',
+          flagEmoji: AppUtils.getFlagFromNationality(d.nationality),
+          position: i + 1,
+        ),
+      );
+    }
 
-    final leaderInitials = leader.familyName.length >= 3 
-        ? leader.familyName.substring(0, 3).toUpperCase() 
-        : leader.familyName.toUpperCase();
-        
-    final secondInitials = second != null 
-        ? (second.familyName.length >= 3 ? second.familyName.substring(0, 3).toUpperCase() : second.familyName.toUpperCase())
-        : '';
-
-    return GridPitCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Text(leaderInitials, style: AppTypography.displayMedium),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('${leader.givenName} ${leader.familyName}', style: AppTypography.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          Text('1 · ${leader.constructorName}', style: AppTypography.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(leader.points, style: AppTypography.displayMedium.copyWith(color: leaderTeamColor)),
-                  Text('PTS', style: AppTypography.labelSmall),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          // Championship Battle
-          if (second != null) ...[
-            Container(
-              height: 24,
-              width: double.infinity,
-              decoration: const BoxDecoration(color: Color(0xFF242424)),
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: leaderPoints > 0 ? (leaderPoints * 100).toInt() : 50,
-                    child: Container(color: leaderTeamColor),
-                  ),
-                  Container(width: 1, color: Colors.white),
-                  Expanded(
-                    flex: secondPoints > 0 ? (secondPoints * 100).toInt() : 50,
-                    child: Container(color: secondTeamColor),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('$leaderInitials ${leader.points}', style: AppTypography.labelSmall.copyWith(color: leaderTeamColor)),
-                Text('Δ $gap PTS', style: AppTypography.labelSmall.copyWith(color: Colors.white)),
-                Text('$secondInitials ${second.points}', style: AppTypography.labelSmall.copyWith(color: secondTeamColor)),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
+    return PodiumWidget(drivers: podiumDrivers);
   }
 
   Widget _buildDriversFullOrder(List<DriverStandingModel> drivers) {
@@ -435,6 +370,17 @@ class DriverDetailScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                    // Driver image
+                    Positioned(
+                      right: -20,
+                      bottom: 0,
+                      child: Image.network(
+                        AppUtils.getDriverImageUrl(driver.givenName, driver.familyName),
+                        height: 200,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) => const SizedBox(),
+                      ),
+                    ),
                     // Driver info
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 80, 20, 20),
@@ -446,7 +392,7 @@ class DriverDetailScreen extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  '${driver.givenName} ${driver.familyName}',
+                                  '${driver.givenName}\n${driver.familyName}',
                                   style: AppTypography.displayMedium,
                                 ),
                               ),

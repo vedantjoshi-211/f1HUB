@@ -156,21 +156,12 @@ class NotificationsScreen extends ConsumerWidget {
 
               return Container(
                 decoration: BoxDecoration(
-                  color: n.isRead ? AppColors.backgroundCard : const Color(0xFF1B1414),
+                  color: AppColors.backgroundCard,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: n.isRead ? AppColors.divider : AppColors.f1Red.withOpacity(0.5),
-                    width: n.isRead ? 1 : 1.5,
+                    color: n.isRead ? AppColors.divider : AppColors.f1Red.withOpacity(0.4),
+                    width: 1,
                   ),
-                  boxShadow: n.isRead
-                      ? []
-                      : [
-                          BoxShadow(
-                            color: AppColors.f1Red.withOpacity(0.15),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          )
-                        ],
                 ),
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -270,8 +261,11 @@ class NotificationsScreen extends ConsumerWidget {
                               // Check if we can find the matching news in newsProvider
                               final allArticles = ref.read(newsProvider('All')).value ?? [];
                               NewsModel? match;
+                              final routeId = n.navigationRoute?.split('/').last;
+
                               for (final art in allArticles) {
-                                if (art.title.toLowerCase().contains(n.title.toLowerCase()) ||
+                                if ((routeId != null && art.id == routeId) ||
+                                    art.title.toLowerCase().contains(n.title.toLowerCase()) ||
                                     n.title.toLowerCase().contains(art.title.toLowerCase())) {
                                   match = art;
                                   break;

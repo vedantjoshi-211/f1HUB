@@ -163,13 +163,6 @@ class _ProfileScreenState extends State<ProfileScreen> with TickerProviderStateM
                       children: [
                         _buildInfoRow(Icons.email_outlined, 'Email', _user?.email ?? '-'),
                         const Divider(color: AppColors.divider, height: 1),
-                        _buildInfoRow(
-                          _isGoogleAccount ? Icons.g_mobiledata : Icons.lock_outline,
-                          'Sign-in Method',
-                          _isGoogleAccount ? 'Google Account' : 'Email & Password',
-                          valueColor: _isGoogleAccount ? const Color(0xFF4285F4) : AppColors.textSecondary,
-                        ),
-                        const Divider(color: AppColors.divider, height: 1),
                         _buildInfoRow(Icons.calendar_month_outlined, 'Member Since', _memberSince),
                       ],
                     ),
@@ -325,37 +318,6 @@ class _ProfileScreenState extends State<ProfileScreen> with TickerProviderStateM
                 fontWeight: FontWeight.w800,
                 color: Colors.white,
                 letterSpacing: 1.5,
-              ),
-            ),
-            const SizedBox(height: 4),
-            // Account type badge
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              decoration: BoxDecoration(
-                color: (_isGoogleAccount ? const Color(0xFF4285F4) : AppColors.f1Red).withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: (_isGoogleAccount ? const Color(0xFF4285F4) : AppColors.f1Red).withValues(alpha: 0.4),
-                  width: 1,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    _isGoogleAccount ? Icons.g_mobiledata : Icons.email_outlined,
-                    size: 12,
-                    color: _isGoogleAccount ? const Color(0xFF4285F4) : AppColors.f1Red,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    _isGoogleAccount ? 'GOOGLE ACCOUNT' : 'EMAIL ACCOUNT',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: _isGoogleAccount ? const Color(0xFF4285F4) : AppColors.f1Red,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                ],
               ),
             ),
           ],

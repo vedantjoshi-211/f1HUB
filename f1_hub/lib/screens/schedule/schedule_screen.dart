@@ -314,10 +314,12 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                     ),
 
                     // Session rows (if available)
-                    if (sessions.isNotEmpty && isNext) ...[
-                      const SizedBox(height: 10),
-                      ...sessions.map((s) => _buildSessionRow(s, timezone)),
-                    ],
+                    if (sessions.isNotEmpty)
+                      _ExpandableSessionsList(
+                        sessions: sessions,
+                        timezone: timezone,
+                        initiallyExpanded: isNext,
+                      ),
                   ],
                 ),
               ),
@@ -340,7 +342,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
             : AppColors.textSecondary;
 
     return Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.only(top: 4, bottom: 4),
       child: Row(
         children: [
           Container(width: 3, height: 3, decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
@@ -369,3 +371,111 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
     );
   }
 }
+
+class _ExpandableSessionsList extends StatefulWidget {
+  final List<SessionModel> sessions;
+  final AppTimezone timezone;
+  final bool initiallyExpanded;
+
+  const _ExpandableSessionsList({
+    required this.sessions,
+    required this.timezone,
+    required this.initiallyExpanded,
+  });
+
+  @override
+  State<_ExpandableSessionsList> createState() => _ExpandableSessionsListState();
+}
+
+class _ExpandableSessionsListState extends State<_ExpandableSessionsList> {
+  late bool _isExpanded;
+
+  @override
+  void initState() {
+    super.initState();
+    _isExpanded = widget.initiallyExpanded;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.sessions.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 6),
+        InkWell(
+          onTap: () {
+            setState(() {
+              _isExpanded = !_isExpanded;
+            });
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8.0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _isExpanded ? 'HIDE SESSIONS' : 'VIEW SESSIONS',
+                  style: AppTypography.labelSmall.copyWith(color: AppColors.textSecondary, letterSpacing: 1.0),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  _isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                  color: AppColors.textSecondary,
+                  size: 16,
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_isExpanded) ...[
+          const SizedBox(height: 4),
+          ...widget.sessions.map((s) => _buildSessionRowLocal(s, widget.timezone)),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildSessionRowLocal(SessionModel session, AppTimezone timezone) {
+    final dateStr = session.dateStart != null
+        ? '${formatDateTimeInZone(session.dateStart!, timezone, 'EEE, d MMM · HH:mm')} ${timezone.displayName}'
+        : '—';
+
+    final Color statusColor = session.isLive
+        ? AppColors.f1Red
+        : session.isCompleted
+            ? AppColors.textTertiary
+            : AppColors.textSecondary;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 4),
+      child: Row(
+        children: [
+          Container(width: 3, height: 3, decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 80,
+            child: Text(
+              session.sessionName.toUpperCase(),
+              style: AppTypography.labelSmall.copyWith(color: statusColor, fontSize: 10),
+            ),
+          ),
+          Text(
+            dateStr,
+            style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary, fontSize: 10),
+          ),
+          if (session.isLive) ...[
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+              color: AppColors.f1Red,
+              child: Text('LIVE', style: AppTypography.liveLabel.copyWith(fontSize: 8)),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
