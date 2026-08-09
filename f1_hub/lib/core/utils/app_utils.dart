@@ -66,6 +66,6 @@ class AppUtils {
       cleanFirst = 'kimi';
     }
     
-    return 'https://res.cloudinary.com/vx2yuyap/image/upload/f_auto,q_auto/${cleanFirst}-${cleanLast}-f1-driver-profile-picture.png';
+    return 'https://res.cloudinary.com/vx2yuyap/image/upload/f_auto,q_auto/$cleanFirst-$cleanLast-f1-driver-profile-picture.png';
   }
 }

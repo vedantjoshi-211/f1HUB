@@ -4,7 +4,7 @@ import '../../core/theme/app_theme.dart';
 import '../race/race_weekend_screen.dart';
 import '../schedule/schedule_screen.dart';
 import '../standings/standings_screen.dart';
-import '../drivers/drivers_screen.dart';
+import '../paddock/paddock_screen.dart';
 import '_home_tab.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -35,7 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ScheduleScreen(),
     RaceWeekendScreen(),
     StandingsScreen(),
-    DriversScreen(),
+    PaddockScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -80,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _buildNavItem(1, Icons.flag_outlined, 'RACES'),
               const SizedBox(width: 64), // Space for central button
               _buildNavItem(3, Icons.emoji_events_outlined, 'STANDINGS'),
-              _buildNavItem(4, Icons.people_outline, 'DRIVERS'),
+              _buildNavItem(4, Icons.sports_esports_outlined, 'PADDOCK'),
             ],
           ),
           // Central PIT WALL Button

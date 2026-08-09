@@ -712,8 +712,9 @@ class _HomeTabState extends ConsumerState<HomeTab> {
         
         final constructorId = leader.constructorId.toLowerCase();
         Color teamColor = AppColors.f1Red;
-        if (constructorId.contains('red_bull')) teamColor = const Color(0xFF3671C6);
-        else if (constructorId.contains('mclaren')) teamColor = const Color(0xFFFF8000);
+        if (constructorId.contains('red_bull')) {
+          teamColor = const Color(0xFF3671C6);
+        } else if (constructorId.contains('mclaren')) teamColor = const Color(0xFFFF8000);
         else if (constructorId.contains('ferrari')) teamColor = const Color(0xFFE8002D);
         else if (constructorId.contains('mercedes')) teamColor = const Color(0xFF27F4D2);
         else if (constructorId.contains('aston_martin')) teamColor = const Color(0xFF229971);

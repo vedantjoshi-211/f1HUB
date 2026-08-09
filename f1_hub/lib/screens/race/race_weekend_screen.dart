@@ -477,7 +477,7 @@ class RaceWeekendScreen extends ConsumerWidget {
               ],
             ),
           );
-        }).toList(),
+        }),
         ],
       ),
     );

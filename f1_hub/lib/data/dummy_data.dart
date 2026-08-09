@@ -914,7 +914,7 @@ class DummyData {
       timeAgo: '4h ago',
       isBreaking: false,
       isFeatured: false,
-      body: 'Lewis Hamilton has expressed renewed confidence in Ferrari\'s technical direction, stating the SF-25 has shown significant strides in recent rounds. Speaking ahead of the Belgian Grand Prix weekend, Hamilton said the team has \"cracked several key setups\" that had previously limited their pace.',
+      body: 'Lewis Hamilton has expressed renewed confidence in Ferrari\'s technical direction, stating the SF-25 has shown significant strides in recent rounds. Speaking ahead of the Belgian Grand Prix weekend, Hamilton said the team has "cracked several key setups" that had previously limited their pace.',
     ),
     NewsArticle(
       title: 'Verstappen: \'Red Bull has given me a car to fight for the title\'',

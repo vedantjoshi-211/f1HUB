@@ -8,6 +8,7 @@ class DriverStandingModel {
   final String nationality;
   final String constructorId;
   final String constructorName;
+  final String permanentNumber;
 
   DriverStandingModel({
     required this.position,
@@ -19,6 +20,7 @@ class DriverStandingModel {
     required this.nationality,
     required this.constructorId,
     required this.constructorName,
+    required this.permanentNumber,
   });
 
   factory DriverStandingModel.fromJson(Map<String, dynamic> json) {
@@ -36,6 +38,7 @@ class DriverStandingModel {
       nationality: driver['nationality'] as String? ?? '',
       constructorId: constructor['constructorId'] as String? ?? '',
       constructorName: constructor['name'] as String? ?? '',
+      permanentNumber: driver['permanentNumber'] as String? ?? '',
     );
   }
 }

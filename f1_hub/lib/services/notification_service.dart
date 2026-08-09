@@ -312,7 +312,7 @@ class NotificationService {
       '/schedule': 1,
       '/race': 2,
       '/standings': 3,
-      '/drivers': 4,
+      '/paddock': 4,
     };
 
     if (routeToTabIndex.containsKey(route)) {

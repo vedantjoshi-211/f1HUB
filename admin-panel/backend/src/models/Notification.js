@@ -20,7 +20,7 @@ const notificationSchema = new mongoose.Schema(
     // Deep link / navigation route for the app
     navigationRoute: {
       type: String,
-      enum: ['/home', '/news', '/race', '/standings', '/drivers', '/schedule', '/news/detail'],
+      enum: ['/home', '/news', '/race', '/standings', '/paddock', '/schedule', '/news/detail'],
       default: '/home',
     },
     // Optional: ID of linked news article

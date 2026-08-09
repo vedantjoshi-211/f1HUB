@@ -203,7 +203,12 @@ class _StandingsScreenState extends ConsumerState<StandingsScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text('${driver.givenName} ${driver.familyName}', style: AppTypography.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
-                              Text(driver.constructorName, style: AppTypography.labelSmall.copyWith(fontSize: 10, color: AppColors.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                              Text(
+                                '${driver.constructorName}${driver.permanentNumber.isNotEmpty ? '  •  #${driver.permanentNumber}' : ''}',
+                                style: AppTypography.labelSmall.copyWith(fontSize: 10, color: AppColors.textSecondary),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ],
                           ),
                         ),
@@ -392,8 +397,8 @@ class DriverDetailScreen extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  '${driver.givenName}\n${driver.familyName}',
-                                  style: AppTypography.displayMedium,
+                                  '${driver.givenName}\n${driver.familyName}'.toUpperCase(),
+                                  style: AppTypography.displayMedium.copyWith(height: 1.0),
                                 ),
                               ),
                             ],
@@ -498,6 +503,12 @@ class DriverDetailScreen extends StatelessWidget {
                           'NATIONALITY',
                           Icons.flag,
                           AppColors.tealAccent),
+                      if (driver.permanentNumber.isNotEmpty)
+                        _statCard(
+                            '#${driver.permanentNumber}',
+                            'RACING NUMBER',
+                            Icons.tag,
+                            teamColor),
                     ],
                   ),
                   const SizedBox(height: 32),

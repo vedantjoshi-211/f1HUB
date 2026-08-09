@@ -39,9 +39,9 @@ export const APP_ROUTES = [
     activeBg: 'bg-f1-teal/20 border-f1-teal',
   },
   {
-    route: '/drivers',
-    label: 'Drivers',
-    description: 'Drivers list screen',
+    route: '/paddock',
+    label: 'Paddock',
+    description: 'Paddock screen',
     icon: Users,
     color: 'text-purple-400',
     bg: 'bg-purple-500/10 border-purple-500/30',
