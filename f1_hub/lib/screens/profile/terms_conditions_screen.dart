@@ -56,14 +56,15 @@ class TermsConditionsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'F1 HUB is an unofficial, community-driven application and has no official connection, endorsement, or relationship with Formula 1 or its associated entities.',
+                    'F1 HUB is an UNOFFICIAL, community-driven fan application. This app is not associated in any way with the Formula 1 companies, FOM, or any racing teams.',
                     style: AppTypography.bodyMedium,
                   ),
                   const SizedBox(height: 12),
                   _buildAlertBox(
                     'IMPORTANT IP NOTICE:\n'
                     'F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX, and related marks are trademarks of Formula One Licensing B.V. and the Fédération Internationale de l\'Automobile (FIA).\n\n'
-                    'All copyright, logos, team names, driver names, race schedules, and news assets belong to their respective trademark and copyright holders. No infringement is intended.',
+                    'All copyright, logos, team names, driver names, race schedules, and news assets belong to their respective trademark and copyright holders. No infringement is intended.\n\n'
+                    'Note on Assets: F1 HUB does not bundle or host copyrighted images within its application package. Any team or driver imagery displayed is dynamically fetched from third-party APIs and public content delivery networks (CDNs) strictly for editorial, informational, and fan-reporting purposes under Fair Use principles.',
                   ),
                 ],
               ),

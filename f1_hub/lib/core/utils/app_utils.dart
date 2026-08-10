@@ -68,4 +68,21 @@ class AppUtils {
     
     return 'https://res.cloudinary.com/vx2yuyap/image/upload/f_auto,q_auto/$cleanFirst-$cleanLast-f1-driver-profile-picture.png';
   }
+
+  /// Get Cloudinary team logo URL based on constructor ID
+  static String getTeamLogoUrl(String constructorId) {
+    final id = constructorId.toLowerCase();
+    if (id.contains('mercedes')) return 'https://res.cloudinary.com/vx2yuyap/image/upload/mercedes.png';
+    if (id.contains('ferrari')) return 'https://res.cloudinary.com/vx2yuyap/image/upload/ferrari.png';
+    if (id.contains('mclaren')) return 'https://res.cloudinary.com/vx2yuyap/image/upload/mclaren.png';
+    if (id.contains('red_bull')) return 'https://res.cloudinary.com/vx2yuyap/image/upload/redbull.png';
+    if (id.contains('rb') || id.contains('racing_bulls')) return 'https://res.cloudinary.com/vx2yuyap/image/upload/racing_bulls.png';
+    if (id.contains('williams')) return 'https://res.cloudinary.com/vx2yuyap/image/upload/williams.png';
+    if (id.contains('aston_martin')) return 'https://res.cloudinary.com/vx2yuyap/image/upload/Aston-Martin.png';
+    if (id.contains('alpine')) return 'https://res.cloudinary.com/vx2yuyap/image/upload/alpine.png';
+    if (id.contains('audi')) return 'https://res.cloudinary.com/vx2yuyap/image/upload/audi.png';
+    if (id.contains('haas')) return 'https://res.cloudinary.com/vx2yuyap/image/upload/haas.png';
+    if (id.contains('cadillac')) return 'https://res.cloudinary.com/vx2yuyap/image/upload/cadilac.png';
+    return '';
+  }
 }

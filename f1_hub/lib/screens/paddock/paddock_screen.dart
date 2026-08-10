@@ -10,6 +10,7 @@ import '../../core/theme/app_theme.dart';
 import 'team_radio_screen.dart';
 import 'reaction_test_screen.dart';
 import 'wallpapers_screen.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class PaddockScreen extends StatelessWidget {
   const PaddockScreen({super.key});
@@ -96,6 +97,18 @@ class PaddockScreen extends StatelessWidget {
                     accentColor: AppColors.tealAccent,
                     screen: const WallpapersScreen(),
                   ),
+
+                  // Chat with fans Card
+                  _buildMenuCard(
+                    context,
+                    title: 'CHAT WITH FANS',
+                    subtitle: 'Join the community',
+                    description: 'Connect with other F1 fans in our official WhatsApp community.',
+                    icon: Icons.chat_bubble_outline,
+                    gradientColors: [const Color(0xFF071C0F), const Color(0xFF040E07)],
+                    accentColor: const Color(0xFF25D366), // WhatsApp Green
+                    url: 'https://chat.whatsapp.com/KcUlGGAfQZy2DpBUVVOAEh',
+                  ),
                 ],
               ),
             ),
@@ -116,14 +129,24 @@ class PaddockScreen extends StatelessWidget {
     required IconData icon,
     required List<Color> gradientColors,
     required Color accentColor,
-    required Widget screen,
+    Widget? screen,
+    String? url,
   }) {
     return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => screen),
-        );
+      onTap: () async {
+        if (url != null) {
+          final uri = Uri.parse(url);
+          try {
+            await launchUrl(uri, mode: LaunchMode.externalApplication);
+          } catch (e) {
+            debugPrint('Could not launch url: $e');
+          }
+        } else if (screen != null) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => screen),
+          );
+        }
       },
       child: Container(
         decoration: BoxDecoration(

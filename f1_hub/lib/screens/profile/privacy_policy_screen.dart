@@ -94,12 +94,15 @@ class PrivacyPolicyScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             _buildSection(
-              title: '4. THIRD-PARTY SERVICES',
-              content: 'F1 HUB utilizes trusted third-party SDKs that process data in accordance with their own privacy policies. These include:\n\n'
+              title: '4. THIRD-PARTY SERVICES & CONTENT',
+              content: 'F1 HUB utilizes trusted third-party SDKs and public APIs that process data in accordance with their own privacy policies. These include:\n\n'
                   '• Google Play Services\n'
                   '• Firebase Authentication (User management and login)\n'
                   '• Firebase Cloud Messaging (Notification delivery)\n'
-                  '• Firebase Crashlytics (Crash reporting)',
+                  '• Firebase Crashlytics (Crash reporting)\n'
+                  '• Ergast / OpenF1 Developer APIs (For retrieving public sports statistics and schedules)\n'
+                  '• Cloudinary / Public CDNs (For dynamically fetching driver and team imagery)\n\n'
+                  'Please note that F1 HUB acts as a client that dynamically fetches sports data and assets from these public providers. We do not host, store, or own the imagery fetched from these third-party CDNs.',
             ),
             const SizedBox(height: 16),
             _buildSection(

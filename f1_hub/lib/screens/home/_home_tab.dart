@@ -23,6 +23,7 @@ import '../news/news_list_screen.dart';
 import '../news/news_widget.dart';
 import '../news/news_detail_screen.dart';
 import '../profile/profile_screen.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class HomeTab extends ConsumerStatefulWidget {
   const HomeTab({super.key});
@@ -594,8 +595,37 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  Text(raceName, style: AppTypography.headlineMedium),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(child: Text(raceName, style: AppTypography.headlineMedium)),
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        height: 28,
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFFF6B00), // Fancode Orange
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                          ),
+                          icon: const Icon(Icons.play_arrow_rounded, size: 16),
+                          label: Text(
+                            'WATCH LIVE',
+                            style: GoogleFonts.titilliumWeb(fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 0.5),
+                          ),
+                          onPressed: () async {
+                            final url = Uri.parse('https://fancode.onelink.me/tTJR/dqn4zbgp');
+                            try {
+                              await launchUrl(url, mode: LaunchMode.externalApplication);
+                            } catch (e) {
+                              debugPrint('Could not launch fancode: $e');
+                            }
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 4),
                   if (location.isNotEmpty)
                     Row(
@@ -789,17 +819,28 @@ class _HomeTabState extends ConsumerState<HomeTab> {
   }
 
   Widget _loadingCard({double height = 180}) {
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: AppColors.backgroundCard,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.divider),
+    return _SkeletonPulse(
+      child: Container(
+        height: height,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.backgroundCard,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.divider),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(height: 20, width: 100, decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(4))),
+            const SizedBox(height: 16),
+            Container(height: 32, width: 200, decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(4))),
+            const SizedBox(height: 16),
+            Expanded(child: Container(decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(8)))),
+          ],
+        ),
       ),
-      child: const Center(child: CircularProgressIndicator(color: AppColors.f1Red, strokeWidth: 2)),
     );
   }
-
   Widget _errorCard(String msg, VoidCallback retry) {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -819,6 +860,38 @@ class _HomeTabState extends ConsumerState<HomeTab> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SkeletonPulse extends StatefulWidget {
+  final Widget child;
+  const _SkeletonPulse({required this.child});
+
+  @override
+  State<_SkeletonPulse> createState() => _SkeletonPulseState();
+}
+
+class _SkeletonPulseState extends State<_SkeletonPulse> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1000))..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: Tween<double>(begin: 0.3, end: 1.0).animate(_controller),
+      child: widget.child,
     );
   }
 }

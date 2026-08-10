@@ -6,6 +6,7 @@ import '../../widgets/common/podium_widget.dart';
 import '../../core/utils/app_utils.dart';
 import '../../providers/standings_provider.dart';
 import '../../data/models/driver_standing_model.dart';
+import '../../data/models/constructor_standing_model.dart';
 
 class StandingsScreen extends ConsumerStatefulWidget {
   const StandingsScreen({super.key});
@@ -203,11 +204,27 @@ class _StandingsScreenState extends ConsumerState<StandingsScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text('${driver.givenName} ${driver.familyName}', style: AppTypography.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
-                              Text(
-                                '${driver.constructorName}${driver.permanentNumber.isNotEmpty ? '  •  #${driver.permanentNumber}' : ''}',
-                                style: AppTypography.labelSmall.copyWith(fontSize: 10, color: AppColors.textSecondary),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                              Row(
+                                children: [
+                                  if (AppUtils.getTeamLogoUrl(driver.constructorId).isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(right: 6.0),
+                                      child: Image.network(
+                                        AppUtils.getTeamLogoUrl(driver.constructorId),
+                                        height: 12,
+                                        fit: BoxFit.contain,
+                                        errorBuilder: (context, error, stackTrace) => const SizedBox(),
+                                      ),
+                                    ),
+                                  Expanded(
+                                    child: Text(
+                                      '${driver.constructorName}${driver.permanentNumber.isNotEmpty ? '  •  #${driver.permanentNumber}' : ''}',
+                                      style: AppTypography.labelSmall.copyWith(fontSize: 10, color: AppColors.textSecondary),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
@@ -245,9 +262,11 @@ class _StandingsScreenState extends ConsumerState<StandingsScreen>
             final pts = double.tryParse(team.points) ?? 0;
             final ratio = leaderPts > 0 ? pts / leaderPts : 0.0;
             
-            return GridPitCard(
-              padding: const EdgeInsets.all(16),
-              child: Row(
+            return GestureDetector(
+              onTap: () => _navigateToTeamDetail(context, team, teamColor),
+              child: GridPitCard(
+                padding: const EdgeInsets.all(16),
+                child: Row(
                 children: [
                   SizedBox(width: 24, child: Text(team.position, style: AppTypography.titleMedium.copyWith(color: AppColors.textSecondary, fontSize: 18))),
                   Container(width: 4, height: 40, color: teamColor),
@@ -256,7 +275,23 @@ class _StandingsScreenState extends ConsumerState<StandingsScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(team.name.toUpperCase(), style: AppTypography.headlineSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        Row(
+                          children: [
+                            if (AppUtils.getTeamLogoUrl(team.constructorId).isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: Image.network(
+                                  AppUtils.getTeamLogoUrl(team.constructorId),
+                                  height: 20,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (context, error, stackTrace) => const SizedBox(),
+                                ),
+                              ),
+                            Expanded(
+                              child: Text(team.name.toUpperCase(), style: AppTypography.headlineSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                            ),
+                          ],
+                        ),
                         const SizedBox(height: 8),
                         Container(
                           height: 4,
@@ -281,12 +316,24 @@ class _StandingsScreenState extends ConsumerState<StandingsScreen>
                   ),
                 ],
               ),
-            );
+            ));
           },
         );
       },
       loading: () => const Center(child: CircularProgressIndicator(color: AppColors.f1Red)),
       error: (e, _) => Center(child: Text('Error loading constructors: $e', style: const TextStyle(color: Colors.red))),
+    );
+  }
+
+  void _navigateToTeamDetail(BuildContext context, ConstructorStandingModel team, Color teamColor) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TeamDetailScreen(
+          team: team,
+          teamColor: teamColor,
+        ),
+      ),
     );
   }
 
@@ -416,10 +463,25 @@ class DriverDetailScreen extends StatelessWidget {
                                       color: teamColor.withValues(alpha: 0.5),
                                       width: 1),
                                 ),
-                                child: Text(
-                                  driver.constructorName,
-                                  style: AppTypography.titleSmall
-                                      .copyWith(color: teamColor),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (AppUtils.getTeamLogoUrl(driver.constructorId).isNotEmpty)
+                                      Padding(
+                                        padding: const EdgeInsets.only(right: 8.0),
+                                        child: Image.network(
+                                          AppUtils.getTeamLogoUrl(driver.constructorId),
+                                          height: 16,
+                                          fit: BoxFit.contain,
+                                          errorBuilder: (context, error, stackTrace) => const SizedBox(),
+                                        ),
+                                      ),
+                                    Text(
+                                      driver.constructorName,
+                                      style: AppTypography.titleSmall
+                                          .copyWith(color: teamColor),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
@@ -534,6 +596,312 @@ class DriverDetailScreen extends StatelessWidget {
 
   Widget _statCard(
       String value, String label, IconData icon, Color iconColor) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.backgroundCard,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        border: Border.all(color: AppColors.border, width: 0.5),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          Icon(icon, color: iconColor, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(value, style: AppTypography.headlineSmall.copyWith(fontSize: 18), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(label, style: AppTypography.labelSmall),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionLabel(String text) {
+    return Row(
+      children: [
+        Container(
+          width: 3,
+          height: 14,
+          decoration: BoxDecoration(
+            color: AppColors.f1Red,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(text, style: AppTypography.labelLarge),
+      ],
+    );
+  }
+}
+
+// =============================================================================
+// TEAM DETAIL SCREEN
+// =============================================================================
+
+class TeamDetailScreen extends ConsumerWidget {
+  final ConstructorStandingModel team;
+  final Color teamColor;
+
+  const TeamDetailScreen({
+    super.key,
+    required this.team,
+    required this.teamColor,
+  });
+
+  Color get _positionColor {
+    final position = int.tryParse(team.position) ?? 0;
+    if (position == 1) return AppColors.racingGold;
+    if (position == 2) return AppColors.racingSilver;
+    if (position == 3) return AppColors.racingBronze;
+    return AppColors.textSecondary;
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final driversAsync = ref.watch(driverStandingsProvider);
+
+    return Scaffold(
+      backgroundColor: AppColors.backgroundPrimary,
+      body: CustomScrollView(
+        slivers: [
+          // Hero sliver app bar
+          SliverAppBar(
+            backgroundColor: AppColors.backgroundPrimary,
+            expandedHeight: 220,
+            pinned: true,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+              onPressed: () => Navigator.pop(context),
+            ),
+            flexibleSpace: FlexibleSpaceBar(
+              background: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      teamColor.withValues(alpha: 0.3),
+                      AppColors.backgroundPrimary,
+                    ],
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    // Background large logo watermark
+                    if (AppUtils.getTeamLogoUrl(team.constructorId).isNotEmpty)
+                      Positioned(
+                        right: -30,
+                        bottom: -30,
+                        child: Opacity(
+                          opacity: 0.05,
+                          child: Image.network(
+                            AppUtils.getTeamLogoUrl(team.constructorId),
+                            width: 300,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) => const SizedBox(),
+                          ),
+                        ),
+                      ),
+                    
+                    // Team Info
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 80, 20, 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          if (AppUtils.getTeamLogoUrl(team.constructorId).isNotEmpty)
+                            Image.network(
+                              AppUtils.getTeamLogoUrl(team.constructorId),
+                              height: 60,
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) => const SizedBox(),
+                            ),
+                          const SizedBox(height: 16),
+                          Text(
+                            team.name.toUpperCase(),
+                            style: AppTypography.displayMedium.copyWith(height: 1.0, fontSize: 36),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Stats grid
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Championship position hero
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.backgroundCard,
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                      border: Border.all(color: _positionColor.withValues(alpha: 0.3), width: 1),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 5,
+                          height: 80,
+                          decoration: BoxDecoration(
+                            color: _positionColor,
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(AppSpacing.radiusLg),
+                              bottomLeft: Radius.circular(AppSpacing.radiusLg),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: [
+                                _bigStat('P${team.position}', 'CHAMPIONSHIP', _positionColor),
+                                _bigStat(team.points, 'POINTS', AppColors.textPrimary),
+                                _bigStat(team.wins, 'WINS', AppColors.racingGold),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+                  _sectionLabel('TEAM INFO'),
+                  const SizedBox(height: 12),
+
+                  // Stats grid
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                    childAspectRatio: 2.0,
+                    children: [
+                      _statCard(team.wins, 'RACE WINS', Icons.emoji_events, AppColors.racingGold),
+                      _statCard(team.nationality, 'BASE', Icons.flag, AppColors.tealAccent),
+                    ],
+                  ),
+
+                  const SizedBox(height: 24),
+                  _sectionLabel('CURRENT DRIVERS'),
+                  const SizedBox(height: 12),
+                  
+                  driversAsync.when(
+                    data: (drivers) {
+                      final teamDrivers = drivers.where((d) => d.constructorId == team.constructorId).toList();
+                      if (teamDrivers.isEmpty) {
+                        return const Center(child: Text('No active drivers found.'));
+                      }
+                      
+                      return Column(
+                        children: teamDrivers.map((driver) {
+                          final position = int.tryParse(driver.position) ?? 0;
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => DriverDetailScreen(
+                                      driver: driver,
+                                      position: position,
+                                      teamColor: teamColor,
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: AppColors.backgroundCard,
+                                  borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                                  border: Border.all(color: AppColors.border, width: 0.5),
+                                ),
+                                padding: const EdgeInsets.all(12),
+                                child: Row(
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Image.network(
+                                        AppUtils.getDriverImageUrl(driver.givenName, driver.familyName),
+                                        height: 50,
+                                        width: 50,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (context, error, stackTrace) => Container(
+                                          height: 50,
+                                          width: 50,
+                                          color: teamColor.withValues(alpha: 0.2),
+                                          child: Icon(Icons.person, color: teamColor),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            '${driver.givenName} ${driver.familyName}',
+                                            style: AppTypography.titleMedium,
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            'P${driver.position} • ${driver.points} PTS',
+                                            style: AppTypography.labelSmall.copyWith(color: AppColors.textSecondary),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      );
+                    },
+                    loading: () => const Center(child: CircularProgressIndicator(color: AppColors.f1Red)),
+                    error: (e, _) => Text('Error loading drivers: $e', style: const TextStyle(color: Colors.red)),
+                  ),
+                  const SizedBox(height: 32),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bigStat(String value, String label, Color valueColor) {
+    return Column(
+      children: [
+        Text(value, style: AppTypography.headlineLarge.copyWith(color: valueColor)),
+        const SizedBox(height: 4),
+        Text(label, style: AppTypography.labelSmall),
+      ],
+    );
+  }
+
+  Widget _statCard(String value, String label, IconData icon, Color iconColor) {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.backgroundCard,

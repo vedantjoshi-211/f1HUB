@@ -13,6 +13,7 @@ import '../../services/auth_service.dart';
 import '../auth/login_screen.dart';
 import 'privacy_policy_screen.dart';
 import 'terms_conditions_screen.dart';
+import 'contact_us_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -178,7 +179,10 @@ class _ProfileScreenState extends State<ProfileScreen> with TickerProviderStateM
                       children: [
                         InkWell(
                           onTap: () {
-                            // TODO: Add contact logic later
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => const ContactUsScreen()),
+                            );
                           },
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
