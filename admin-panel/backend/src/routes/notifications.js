@@ -3,6 +3,7 @@ const router = express.Router();
 const { authMiddleware } = require('../middleware/authMiddleware');
 const Notification = require('../models/Notification');
 const { sendNotification } = require('../services/fcmService');
+const { validateNotificationSend } = require('../middleware/validationMiddleware');
 
 /**
  * GET /api/notifications/public
@@ -10,8 +11,8 @@ const { sendNotification } = require('../services/fcmService');
  */
 router.get('/public', async (req, res) => {
   try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 20;
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(parseInt(req.query.limit) || 20, 100);
     const skip = (page - 1) * limit;
 
     // Only fetch global broadcasts that were successfully sent
@@ -25,7 +26,7 @@ router.get('/public', async (req, res) => {
 
     res.json({ notifications });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Failed to fetch notifications' });
   }
 });
 
@@ -38,8 +39,8 @@ router.use(authMiddleware);
  */
 router.get('/', async (req, res) => {
   try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(parseInt(req.query.limit) || 10, 100);
     const skip = (page - 1) * limit;
 
     const [notifications, total] = await Promise.all([
@@ -57,7 +58,7 @@ router.get('/', async (req, res) => {
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Failed to fetch notifications' });
   }
 });
 
@@ -78,7 +79,7 @@ router.get('/stats', async (req, res) => {
 
     res.json({ total, sent, failed, last7Days });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Failed to fetch stats' });
   }
 });
 
@@ -86,7 +87,7 @@ router.get('/stats', async (req, res) => {
  * POST /api/notifications/send
  * Send a manual push notification
  */
-router.post('/send', async (req, res) => {
+router.post('/send', validateNotificationSend, async (req, res) => {
   try {
     const {
       title,
@@ -95,10 +96,6 @@ router.post('/send', async (req, res) => {
       navigationRoute,
       target,
     } = req.body;
-
-    if (!title || !body) {
-      return res.status(400).json({ error: 'Title and body are required' });
-    }
 
     // Save to DB first (as pending)
     const notification = await Notification.create({
@@ -152,10 +149,13 @@ router.post('/send', async (req, res) => {
  */
 router.delete('/:id', async (req, res) => {
   try {
+    if (!/^[a-f\d]{24}$/i.test(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid notification ID format' });
+    }
     await Notification.findByIdAndDelete(req.params.id);
     res.json({ message: 'Notification deleted' });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Failed to delete notification' });
   }
 });
 

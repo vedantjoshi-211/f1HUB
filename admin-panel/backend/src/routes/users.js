@@ -2,19 +2,22 @@ const express = require('express');
 const router = express.Router();
 const { authMiddleware } = require('../middleware/authMiddleware');
 const User = require('../models/User');
+const { validateUserRegister } = require('../middleware/validationMiddleware');
 
 /**
  * POST /api/users/register
  * Called from Flutter app on launch to register/update FCM token.
- * This endpoint is PUBLIC (no auth required — called from app)
+ * This endpoint is PUBLIC (no auth required — called from app).
+ * Rate-limited separately (see index.js publicLimiter).
  */
-router.post('/register', async (req, res) => {
+router.post('/register', (req, res, next) => {
+  // Apply the stricter public rate limiter (set on app in index.js)
+  const limiter = req.app.get('publicLimiter');
+  if (limiter) return limiter(req, res, next);
+  next();
+}, validateUserRegister, async (req, res) => {
   try {
     const { fcmToken, email, platform, deviceModel, appVersion } = req.body;
-
-    if (!fcmToken) {
-      return res.status(400).json({ error: 'FCM token is required' });
-    }
 
     // Upsert: create or update existing token
     const updateData = {
@@ -37,7 +40,36 @@ router.post('/register', async (req, res) => {
 
     res.json({ success: true, userId: user._id });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Registration failed' });
+  }
+});
+
+/**
+ * POST /api/users/deregister
+ * Called from Flutter app on sign-out to remove FCM token.
+ * Prevents notifications being delivered after sign-out.
+ * This endpoint is PUBLIC (called from app on sign-out, no auth token at that point).
+ */
+router.post('/deregister', (req, res, next) => {
+  const limiter = req.app.get('publicLimiter');
+  if (limiter) return limiter(req, res, next);
+  next();
+}, async (req, res) => {
+  try {
+    const { fcmToken } = req.body;
+    if (!fcmToken || typeof fcmToken !== 'string' || fcmToken.length > 512) {
+      return res.status(400).json({ error: 'Valid FCM token is required' });
+    }
+
+    await User.findOneAndUpdate(
+      { fcmToken },
+      { isActive: false, lastActive: new Date() }
+    );
+
+    // Always return success — even if token not found (idempotent)
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: 'Deregistration failed' });
   }
 });
 
@@ -47,8 +79,8 @@ router.post('/register', async (req, res) => {
  */
 router.get('/', authMiddleware, async (req, res) => {
   try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 50;
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(parseInt(req.query.limit) || 50, 200);
     const skip = (page - 1) * limit;
 
     const [users, total] = await Promise.all([
@@ -67,7 +99,7 @@ router.get('/', authMiddleware, async (req, res) => {
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Failed to fetch users' });
   }
 });
 
@@ -94,14 +126,14 @@ router.get('/stats', authMiddleware, async (req, res) => {
         total = emails.length;
       }
     } catch (e) {
-      console.warn("Could not fetch firebase users count", e);
+      console.warn('Could not fetch firebase users count', e.message);
       const emails = await User.distinct('email', { email: { $ne: null } });
       total = emails.length;
     }
 
     res.json({ total, activeThisWeek, platformStats });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Failed to fetch stats' });
   }
 });
 
@@ -111,10 +143,13 @@ router.get('/stats', authMiddleware, async (req, res) => {
  */
 router.delete('/:id', authMiddleware, async (req, res) => {
   try {
+    if (!/^[a-f\d]{24}$/i.test(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid user ID format' });
+    }
     await User.findByIdAndDelete(req.params.id);
     res.json({ message: 'User token removed' });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Failed to remove user' });
   }
 });
 

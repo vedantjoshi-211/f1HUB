@@ -14,15 +14,19 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../core/network/api_config.dart';
+import '../models/news_model.dart';
 import '../screens/news/news_list_screen.dart';
+import '../screens/news/news_detail_screen.dart';
 
 // ─── Background message handler (must be top-level function) ─────────────────
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   debugPrint('🔔 FCM Background message: ${message.messageId}');
+  if (message.data['silent'] == 'true') return;
   await NotificationService.saveIncomingMessageToLocal(message);
 }
 
@@ -178,6 +182,12 @@ class NotificationService {
       // Handle foreground message
       FirebaseMessaging.onMessage.listen((message) {
         debugPrint('🔔 Foreground message: ${message.notification?.title}');
+        
+        if (message.data['silent'] == 'true') {
+          notifyListeners();
+          return;
+        }
+
         saveIncomingMessageToLocal(message);
 
         final notification = message.notification;
@@ -245,10 +255,20 @@ class NotificationService {
   Future<void> _sendTokenToBackend(String token) async {
     try {
       final user = FirebaseAuth.instance.currentUser;
+
+      // Read real app version — never hardcode
+      String appVersion = '1.0.0';
+      try {
+        final info = await PackageInfo.fromPlatform();
+        appVersion = info.version;
+      } catch (_) {
+        // Fallback if package_info_plus fails on some platforms
+      }
+
       final payload = {
         'fcmToken': token,
         'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
-        'appVersion': '1.0.0',
+        'appVersion': appVersion,
       };
       if (user?.email != null && user!.email!.isNotEmpty) {
         payload['email'] = user.email!;
@@ -281,26 +301,73 @@ class NotificationService {
     Map<String, dynamic> data,
     GlobalKey<NavigatorState> navigatorKey,
   ) {
-    final route = data['route'] as String?;
+    // ── Security: validate route against allowlist before navigating ──────────
+    // Prevents malicious notifications from pushing arbitrary widgets.
+    final rawRoute = data['route'] as String?;
     final newsId = data['newsId'] as String?;
+
+    const allowedRoutes = {
+      '/home', '/news', '/news/detail',
+      '/schedule', '/race', '/standings', '/paddock',
+    };
+
+    final route = (rawRoute != null && allowedRoutes.contains(rawRoute))
+        ? rawRoute
+        : '/news'; // Default to news if route is unknown/invalid
+
+    if (rawRoute != null && !allowedRoutes.contains(rawRoute)) {
+      debugPrint('⚠️ Notification contained unknown route "$rawRoute" — defaulted to /news');
+    }
 
     debugPrint('🧭 Navigating to route: $route, newsId: $newsId');
 
     Future.delayed(const Duration(milliseconds: 300), () {
-      _navigateToRoute(route ?? '/news', navigatorKey, newsId: newsId);
+      _navigateToRoute(route, navigatorKey, newsId: newsId);
     });
   }
 
-  void _navigateToRoute(
+  Future<void> _navigateToRoute(
     String route,
     GlobalKey<NavigatorState> navigatorKey, {
     String? newsId,
-  }) {
+  }) async {
     final navigator = navigatorKey.currentState;
     if (navigator == null) return;
 
-    if (route == '/news' || route == '/news/detail' || newsId != null) {
-      // If newsId is present, try to push NewsListScreen first
+    if (newsId != null) {
+      // Show loading indicator
+      showDialog(
+        context: navigator.context,
+        barrierDismissible: false,
+        builder: (_) => const Center(child: CircularProgressIndicator(color: Colors.red)),
+      );
+
+      try {
+        final url = '${ApiConfig.backendUrl}/api/news/public/$newsId';
+        final response = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 4));
+        navigator.pop(); // Remove loading
+
+        if (response.statusCode == 200) {
+          final data = jsonDecode(response.body);
+          final newsModel = NewsModel.fromJson(data);
+          navigator.push(
+            MaterialPageRoute(builder: (_) => NewsDetailScreen(news: newsModel)),
+          );
+          return;
+        }
+      } catch (e) {
+        navigator.pop(); // Remove loading on error
+        debugPrint('Failed to fetch news article for deep link: $e');
+      }
+      
+      // Fallback if failed
+      navigator.push(
+        MaterialPageRoute(builder: (_) => const NewsListScreen()),
+      );
+      return;
+    }
+
+    if (route == '/news' || route == '/news/detail') {
       navigator.push(
         MaterialPageRoute(builder: (_) => const NewsListScreen()),
       );
@@ -318,7 +385,7 @@ class NotificationService {
     if (routeToTabIndex.containsKey(route)) {
       navigator.pushNamedAndRemoveUntil(
         '/home',
-        (route) => false,
+        (r) => false,
         arguments: {'tabIndex': routeToTabIndex[route]},
       );
     } else {

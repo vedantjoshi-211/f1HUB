@@ -7,7 +7,7 @@ import ImageUploader from '../components/ImageUploader';
 import NavigationPicker from '../components/NavigationPicker';
 import toast from 'react-hot-toast';
 
-const CATEGORIES = ['Race', 'Tech', 'Transfer', 'General', 'Qualifying', 'Practice'];
+const CATEGORIES = ['Race', 'Tech', 'Transfer', 'General', 'Qualifying', 'Practice', 'Driver', 'Team'];
 
 const defaultForm = {
   title: '',

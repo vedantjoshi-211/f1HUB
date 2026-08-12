@@ -87,6 +87,102 @@ class _LoginScreenState extends State<LoginScreen>
     }
   }
 
+  Future<void> _handleForgotPassword() async {
+    final emailController = TextEditingController(
+      text: _emailController.text.trim(),
+    );
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.backgroundCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: AppColors.border),
+        ),
+        title: Text(
+          'RESET PASSWORD',
+          style: AppTypography.headlineSmall.copyWith(fontSize: 16, letterSpacing: 1.5),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Enter your email address and we\'ll send you a reset link.',
+              style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: emailController,
+              keyboardType: TextInputType.emailAddress,
+              autocorrect: false,
+              style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
+              decoration: InputDecoration(
+                hintText: 'you@paddock.com',
+                hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textTertiary),
+                filled: true,
+                fillColor: AppColors.backgroundPrimary,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(4),
+                  borderSide: const BorderSide(color: AppColors.border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(4),
+                  borderSide: const BorderSide(color: AppColors.f1Red, width: 1.5),
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              'CANCEL',
+              style: AppTypography.labelSmall.copyWith(color: AppColors.textSecondary),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.f1Red,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              'SEND LINK',
+              style: AppTypography.labelSmall.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    final email = emailController.text.trim();
+    if (email.isEmpty) return;
+
+    final error = await AuthService.sendPasswordReset(email: email);
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          error ?? 'Reset link sent! Check your inbox.',
+          style: AppTypography.labelSmall.copyWith(color: Colors.white),
+        ),
+        backgroundColor: error != null ? AppColors.f1Red : const Color(0xFF1B5E20),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+    );
+  }
+
   Future<void> _handleGoogleSignIn() async {
     setState(() {
       _isGoogleLoading = true;
@@ -147,12 +243,30 @@ class _LoginScreenState extends State<LoginScreen>
                       // ── OR Divider ───────────────────────────────────────
                       _buildOrDivider(),
                       const SizedBox(height: 24),
-                      // ── Email Field ──────────────────────────────────────
+                      // ── Email Field ──────────────────────────────────────────────
                       _buildEmailField(),
                       const SizedBox(height: 16),
                       // ── Password Field ───────────────────────────────────
                       _buildPasswordField(),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 8),
+                      // ── Forgot Password ──────────────────────────────────
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: GestureDetector(
+                          onTap: _handleForgotPassword,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Text(
+                              'Forgot password?',
+                              style: AppTypography.labelSmall.copyWith(
+                                color: AppColors.f1Red,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       // ── Error Message ────────────────────────────────────
                       if (_errorMessage != null) _buildErrorMessage(),
                       if (_errorMessage != null) const SizedBox(height: 16),

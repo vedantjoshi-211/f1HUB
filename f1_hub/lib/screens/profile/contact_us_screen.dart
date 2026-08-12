@@ -10,13 +10,16 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/app_theme.dart';
 
+// Support contact — defined once here so it's easy to update
+const String kSupportEmail = 'engineerplays127@gmail.com';
+
 class ContactUsScreen extends StatelessWidget {
   const ContactUsScreen({super.key});
 
   Future<void> _launchEmail(BuildContext context) async {
     final Uri emailLaunchUri = Uri(
       scheme: 'mailto',
-      path: 'engineerplays127@gmail.com',
+      path: kSupportEmail,
       queryParameters: {
         'subject': 'F1 HUB App Support',
       },
@@ -27,8 +30,8 @@ class ContactUsScreen extends StatelessWidget {
       debugPrint('Could not launch email: $e');
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not open email app. Please email us at engineerplays127@gmail.com'),
+          SnackBar(
+            content: Text('Could not open email app. Please email us at $kSupportEmail'),
             backgroundColor: AppColors.f1Red,
           ),
         );

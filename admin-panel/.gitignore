@@ -1,13 +1,18 @@
 # Admin Panel — Git Ignore
 
-# Backend
+# Backend — sensitive credentials (NEVER commit these)
 backend/node_modules/
 backend/.env
+backend/.env.*
+!backend/.env.example        # Template is safe to commit
 backend/serviceAccountKey.json
+backend/serviceAccountKey*.json
 
-# Frontend
+# Frontend — sensitive credentials (NEVER commit these)
 frontend/node_modules/
 frontend/.env
+frontend/.env.*
+!frontend/.env.example        # Template is safe to commit
 frontend/dist/
 frontend/.env.local
 

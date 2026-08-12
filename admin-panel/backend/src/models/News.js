@@ -27,7 +27,7 @@ const newsSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      enum: ['Race', 'Tech', 'Transfer', 'General', 'Qualifying', 'Practice'],
+      enum: ['Race', 'Tech', 'Transfer', 'General', 'Qualifying', 'Practice', 'Driver', 'Team'],
       default: 'General',
     },
     tags: {

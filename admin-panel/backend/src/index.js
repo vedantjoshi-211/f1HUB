@@ -20,24 +20,53 @@ const PORT = process.env.PORT || 5000;
 // ─── Security Middleware ──────────────────────────────────────────────────────
 app.use(helmet());
 
-// Rate limiting
-const limiter = rateLimit({
+// ─── CORS ─────────────────────────────────────────────────────────────────────
+// Restrict to known frontend origins only — never use wildcard with credentials.
+const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests with no origin (e.g. mobile apps, curl, Postman in dev)
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.includes(origin)) return callback(null, true);
+      callback(new Error(`CORS: Origin '${origin}' not allowed`));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
+// ─── Rate Limiting ─────────────────────────────────────────────────────────────
+// Global limiter — applied to all /api routes
+const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 200,
+  standardHeaders: true,
+  legacyHeaders: false,
   message: { error: 'Too many requests, please try again later.' },
 });
-app.use('/api/', limiter);
+app.use('/api/', globalLimiter);
 
-app.use(cors({
-  origin: '*',
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-}));
+// Stricter limiter for public-facing, unauthenticated endpoints
+const publicLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests, please try again later.' },
+  keyGenerator: (req) => req.ip,
+});
+app.set('publicLimiter', publicLimiter);
 
 // ─── Body Parsing ─────────────────────────────────────────────────────────────
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+// Reduced from 10mb — news articles should never be larger than 2mb
+app.use(express.json({ limit: '2mb' }));
+app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
 // ─── Logging ──────────────────────────────────────────────────────────────────
 if (process.env.NODE_ENV !== 'production') {
@@ -82,9 +111,14 @@ app.use((req, res) => {
 
 // ─── Global Error Handler ─────────────────────────────────────────────────────
 app.use((err, req, res, next) => {
+  // Handle CORS errors gracefully
+  if (err.message && err.message.startsWith('CORS:')) {
+    return res.status(403).json({ error: err.message });
+  }
   console.error('❌ Error:', err.stack);
   res.status(err.status || 500).json({
     error: err.message || 'Internal Server Error',
+    // Only expose stack trace in development
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
   });
 });
@@ -93,6 +127,7 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`\n🏎️  F1 HUB Admin API running on http://localhost:${PORT}`);
   console.log(`📊 Environment: ${process.env.NODE_ENV}`);
+  console.log(`🔒 CORS allowed origins: ${allowedOrigins.join(', ')}`);
   console.log(`─────────────────────────────────────────\n`);
 });
 

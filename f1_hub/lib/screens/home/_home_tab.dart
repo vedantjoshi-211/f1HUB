@@ -24,6 +24,7 @@ import '../news/news_widget.dart';
 import '../news/news_detail_screen.dart';
 import '../profile/profile_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class HomeTab extends ConsumerStatefulWidget {
   const HomeTab({super.key});
@@ -143,15 +144,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
               if (alreadyDenied) {
                 // Permission already denied — Android won't show system dialog again.
                 // Guide user to device settings instead.
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Go to Settings › Apps › F1 HUB › Notifications to enable'),
-                      duration: Duration(seconds: 5),
-                      backgroundColor: Color(0xFF1A1A1A),
-                    ),
-                  );
-                }
+                openAppSettings();
               } else {
                 // First time — show the native system permission dialog.
                 try {
@@ -173,13 +166,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                     }
                   } else if (settings.authorizationStatus == AuthorizationStatus.denied) {
                     if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Go to Settings › Apps › F1 HUB › Notifications to enable'),
-                          duration: Duration(seconds: 5),
-                          backgroundColor: Color(0xFF1A1A1A),
-                        ),
-                      );
+                      _showPermissionDialog(alreadyDenied: true);
                     }
                   }
                 } catch (e) {
@@ -567,52 +554,104 @@ class _HomeTabState extends ConsumerState<HomeTab> {
 
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF1A0000), Color(0xFF100808), Color(0xFF0D0D0D)],
-          stops: [0.0, 0.5, 1.0],
-        ),
-        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        border: Border.all(color: AppColors.f1Red.withValues(alpha: 0.5), width: 1.5),
-        boxShadow: AppShadows.redGlow,
+        color: const Color(0xFF0F0F12),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.f1Red.withOpacity(0.4), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.f1Red.withOpacity(0.2),
+            blurRadius: 30,
+            spreadRadius: -10,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        borderRadius: BorderRadius.circular(11),
         child: Stack(
           children: [
+            // Aggressive angled background stripe
+            Positioned(
+              right: -50,
+              bottom: -50,
+              top: -50,
+              child: Transform.rotate(
+                angle: -0.35,
+                child: Container(
+                  width: 140,
+                  color: AppColors.f1Red.withOpacity(0.08),
+                ),
+              ),
+            ),
+            // Skewed left accent bar
+            Positioned(
+              left: -15,
+              top: -10,
+              bottom: -10,
+              child: Transform(
+                transform: Matrix4.skewX(-0.2),
+                child: Container(width: 20, color: AppColors.f1Red),
+              ),
+            ),
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.only(left: 16, top: 14, bottom: 14, right: 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(color: AppColors.f1Red, borderRadius: BorderRadius.circular(4)),
-                        child: Text(roundStr, style: AppTypography.liveLabel),
+                  // Skewed "NEXT RACE" Badge
+                  Transform(
+                    transform: Matrix4.skewX(-0.2),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [AppColors.f1Red, Color(0xFF990000)],
+                        ),
                       ),
-                    ],
+                      child: Transform(
+                        transform: Matrix4.skewX(0.2), // Un-skew text
+                        child: Text(
+                          roundStr,
+                          style: GoogleFonts.titilliumWeb(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            letterSpacing: 2,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
+                  const SizedBox(height: 8),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Expanded(child: Text(raceName, style: AppTypography.headlineMedium)),
+                      Expanded(
+                        child: Text(
+                          raceName.toUpperCase(),
+                          style: GoogleFonts.orbitron(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            letterSpacing: 1.0,
+                            height: 1.1,
+                          ),
+                        ),
+                      ),
                       const SizedBox(width: 8),
                       SizedBox(
-                        height: 28,
+                        height: 24,
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFFF6B00), // Fancode Orange
                             foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
                           ),
-                          icon: const Icon(Icons.play_arrow_rounded, size: 16),
+                          icon: const Icon(Icons.play_arrow_rounded, size: 14),
                           label: Text(
                             'WATCH LIVE',
-                            style: GoogleFonts.titilliumWeb(fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 0.5),
+                            style: GoogleFonts.titilliumWeb(fontWeight: FontWeight.bold, fontSize: 9, letterSpacing: 0.5),
                           ),
                           onPressed: () async {
                             final url = Uri.parse('https://fancode.onelink.me/tTJR/dqn4zbgp');
@@ -630,15 +669,15 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                   if (location.isNotEmpty)
                     Row(
                       children: [
-                        const Icon(Icons.location_on, size: 13, color: AppColors.textTertiary),
+                        const Icon(Icons.location_on, size: 11, color: AppColors.textTertiary),
                         const SizedBox(width: 4),
-                        Text(location, style: AppTypography.bodySmall),
+                        Text(location, style: AppTypography.bodySmall.copyWith(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
                       ],
                     ),
-                  const SizedBox(height: 20),
-
+                  const SizedBox(height: 14),
                   // Countdown
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _countdownUnit('$d', 'DAYS'),
                       _countdownSeparator(),
@@ -649,22 +688,30 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                       _countdownUnit(s, 'SEC'),
                     ],
                   ),
-                  const SizedBox(height: 16),
-
+                  const SizedBox(height: 14),
                   // Race date
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.04),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                      color: Colors.white.withOpacity(0.04),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: Colors.white.withOpacity(0.05)),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.flag, size: 13, color: AppColors.textTertiary),
+                        const Icon(Icons.sports_score, size: 14, color: Colors.white70),
                         const SizedBox(width: 6),
-                        Text('RACE: $raceDateStr', style: AppTypography.bodySmall),
+                        Text(
+                          'RACE: $raceDateStr', 
+                          style: GoogleFonts.titilliumWeb(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.2,
+                            color: Colors.white,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -750,39 +797,102 @@ class _HomeTabState extends ConsumerState<HomeTab> {
         else if (constructorId.contains('aston_martin')) teamColor = const Color(0xFF229971);
         
         return Container(
-          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.backgroundCard,
+            color: const Color(0xFF0F0F12),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: teamColor.withValues(alpha: 0.3)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 44, height: 44,
-                decoration: BoxDecoration(gradient: AppColors.goldGradient, shape: BoxShape.circle),
-                child: Center(child: Text('P1', style: AppTypography.titleMedium.copyWith(color: Colors.black))),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('${leader.givenName} ${leader.familyName}', style: AppTypography.headlineSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 3),
-                    Text(leader.constructorName, style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(leader.points, style: AppTypography.displayMedium.copyWith(color: AppColors.racingGold, fontSize: 28)),
-                  Text('POINTS', style: AppTypography.labelSmall),
-                ],
+            border: Border.all(color: teamColor.withOpacity(0.4), width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: teamColor.withOpacity(0.15),
+                blurRadius: 30,
+                spreadRadius: -10,
+                offset: const Offset(0, 10),
               ),
             ],
           ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(11),
+            child: Stack(
+              children: [
+                // Angled background stripe for team color
+                Positioned(
+                  right: -50,
+                  bottom: -50,
+                  top: -50,
+                  child: Transform.rotate(
+                    angle: -0.35,
+                    child: Container(
+                      width: 140,
+                      color: teamColor.withOpacity(0.08),
+                    ),
+                  ),
+                ),
+                // Skewed left bar
+                Positioned(
+                  left: -15,
+                  top: -10,
+                  bottom: -10,
+                  child: Transform(
+                    transform: Matrix4.skewX(-0.2),
+                    child: Container(width: 20, color: teamColor),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 36, height: 36,
+                        decoration: BoxDecoration(
+                          gradient: AppColors.goldGradient,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(color: AppColors.racingGold.withOpacity(0.4), blurRadius: 10, spreadRadius: -2)
+                          ]
+                        ),
+                        child: Center(
+                          child: Text('P1', style: AppTypography.titleMedium.copyWith(fontSize: 12, color: Colors.black, fontWeight: FontWeight.w900)),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${leader.givenName} ${leader.familyName}'.toUpperCase(), 
+                              style: GoogleFonts.orbitron(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: Colors.white), 
+                              maxLines: 1, 
+                              overflow: TextOverflow.ellipsis
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              leader.constructorName.toUpperCase(), 
+                              style: GoogleFonts.titilliumWeb(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.5, color: teamColor), 
+                              maxLines: 1, 
+                              overflow: TextOverflow.ellipsis
+                            ),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            leader.points, 
+                            style: GoogleFonts.orbitron(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white, shadows: [
+                              Shadow(color: AppColors.racingGold.withOpacity(0.6), blurRadius: 10)
+                            ]),
+                          ),
+                          Text('PTS', style: GoogleFonts.titilliumWeb(fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1.5, color: AppColors.racingGold)),
+                        ],
+                      ),
+                    ],
+                  ), 
+                ), 
+              ], 
+            ), 
+          ), 
         );
       },
       loading: () => const Center(child: CircularProgressIndicator(color: AppColors.f1Red)),
@@ -804,17 +914,47 @@ class _HomeTabState extends ConsumerState<HomeTab> {
   Widget _countdownUnit(String value, String label) {
     return Column(
       children: [
-        Text(value, style: AppTypography.countdownNumber),
-        const SizedBox(height: 2),
-        Text(label, style: AppTypography.labelSmall),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.04),
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: Colors.white.withOpacity(0.08)),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 3, offset: const Offset(0, 2))
+            ],
+          ),
+          child: Text(
+            value, 
+            style: GoogleFonts.orbitron(
+              fontSize: 18, 
+              fontWeight: FontWeight.w900, 
+              color: Colors.white,
+              shadows: [Shadow(color: AppColors.f1Red.withOpacity(0.8), blurRadius: 6)]
+            )
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label, 
+          style: GoogleFonts.titilliumWeb(fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1.5, color: AppColors.f1Red)
+        ),
       ],
     );
   }
 
   Widget _countdownSeparator() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Text(':', style: AppTypography.countdownNumber.copyWith(color: AppColors.f1Red, height: 1.1)),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Column(
+        children: [
+          Text(
+            ':', 
+            style: GoogleFonts.orbitron(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.f1Red.withOpacity(0.5))
+          ),
+          const SizedBox(height: 14),
+        ],
+      ),
     );
   }
 

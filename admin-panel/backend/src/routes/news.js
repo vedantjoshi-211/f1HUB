@@ -5,15 +5,21 @@ const News = require('../models/News');
 const Notification = require('../models/Notification');
 const { sendNotification } = require('../services/fcmService');
 const { deleteFromCloudinary } = require('../services/cloudinaryService');
+const {
+  validateNewsCreate,
+  validateNewsUpdate,
+  validateNewsQuery,
+} = require('../middleware/validationMiddleware');
 
 /**
  * GET /api/news/public
  * Public endpoint to fetch news for the Flutter app
  */
-router.get('/public', async (req, res) => {
+router.get('/public', validateNewsQuery, async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+    const limit = Math.min(parseInt(req.query.limit) || 1000, 1000);
+    // req.query.search is already sanitized (regex-escaped) by validateNewsQuery
     const category = req.query.category;
     const search = req.query.search;
     const skip = (page - 1) * limit;
@@ -21,9 +27,10 @@ router.get('/public', async (req, res) => {
     const filter = { isPublished: true };
     if (category && category !== 'all') filter.category = category;
     if (search) {
+      // search is already regex-escaped by the validator sanitizer
       filter.$or = [
         { title: { $regex: search, $options: 'i' } },
-        { summary: { $regex: search, $options: 'i' } }
+        { summary: { $regex: search, $options: 'i' } },
       ];
     }
 
@@ -35,7 +42,24 @@ router.get('/public', async (req, res) => {
 
     res.json({ articles });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Failed to fetch articles' });
+  }
+});
+
+/**
+ * GET /api/news/public/:id
+ * Public endpoint to fetch a single news article by ID
+ */
+router.get('/public/:id', async (req, res) => {
+  try {
+    if (!/^[a-f\d]{24}$/i.test(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid article ID format' });
+    }
+    const article = await News.findOne({ _id: req.params.id, isPublished: true });
+    if (!article) return res.status(404).json({ error: 'Article not found' });
+    res.json(article);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch article' });
   }
 });
 
@@ -46,10 +70,10 @@ router.use(authMiddleware);
  * GET /api/news
  * List all news articles (paginated)
  */
-router.get('/', async (req, res) => {
+router.get('/', validateNewsQuery, async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+    const limit = Math.min(parseInt(req.query.limit) || 1000, 1000);
     const category = req.query.category;
     const skip = (page - 1) * limit;
 
@@ -71,7 +95,27 @@ router.get('/', async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Failed to fetch articles' });
+  }
+});
+
+/**
+ * GET /api/news/stats/summary
+ * Get news statistics — placed BEFORE /:id to avoid route collision
+ */
+router.get('/stats/summary', async (req, res) => {
+  try {
+    const [total, withNotification, byCategory] = await Promise.all([
+      News.countDocuments(),
+      News.countDocuments({ notificationSent: true }),
+      News.aggregate([
+        { $group: { _id: '$category', count: { $sum: 1 } } },
+      ]),
+    ]);
+
+    res.json({ total, withNotification, byCategory });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch stats' });
   }
 });
 
@@ -81,11 +125,15 @@ router.get('/', async (req, res) => {
  */
 router.get('/:id', async (req, res) => {
   try {
+    // Validate MongoDB ObjectId format to avoid CastError
+    if (!/^[a-f\d]{24}$/i.test(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid article ID format' });
+    }
     const article = await News.findById(req.params.id);
     if (!article) return res.status(404).json({ error: 'Article not found' });
     res.json(article);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Failed to fetch article' });
   }
 });
 
@@ -93,7 +141,7 @@ router.get('/:id', async (req, res) => {
  * POST /api/news
  * Create news article (optionally sends FCM notification)
  */
-router.post('/', async (req, res) => {
+router.post('/', validateNewsCreate, async (req, res) => {
   try {
     const {
       title,
@@ -184,22 +232,42 @@ router.post('/', async (req, res) => {
  * PUT /api/news/:id
  * Update news article
  */
-router.put('/:id', async (req, res) => {
+router.put('/:id', validateNewsUpdate, async (req, res) => {
   try {
     const existingArticle = await News.findById(req.params.id);
     if (!existingArticle) return res.status(404).json({ error: 'Article not found' });
 
     // If image changed, delete old Cloudinary image
-    if (req.body.imagePublicId && existingArticle.imagePublicId &&
-        req.body.imagePublicId !== existingArticle.imagePublicId) {
+    if (
+      req.body.imagePublicId &&
+      existingArticle.imagePublicId &&
+      req.body.imagePublicId !== existingArticle.imagePublicId
+    ) {
       await deleteFromCloudinary(existingArticle.imagePublicId);
     }
 
-    const updated = await News.findByIdAndUpdate(
-      req.params.id,
-      { ...req.body, updatedAt: Date.now() },
-      { new: true, runValidators: true }
-    );
+    // Whitelist allowed update fields to prevent mass-assignment
+    const allowedFields = [
+      'title', 'body', 'summary', 'imageUrl', 'imagePublicId',
+      'category', 'tags', 'author', 'navigationRoute', 'isPublished',
+    ];
+    const updateData = {};
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) updateData[field] = req.body[field];
+    }
+    updateData.updatedAt = Date.now();
+
+    const updated = await News.findByIdAndUpdate(req.params.id, updateData, {
+      new: true,
+      runValidators: true,
+    });
+
+    // Send silent notification to trigger app refresh
+    try {
+      await sendNotification({ title: 'update', body: 'update', silent: true });
+    } catch (e) {
+      console.error('Silent notification failed:', e);
+    }
 
     res.json(updated);
   } catch (error) {
@@ -213,6 +281,9 @@ router.put('/:id', async (req, res) => {
  */
 router.delete('/:id', async (req, res) => {
   try {
+    if (!/^[a-f\d]{24}$/i.test(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid article ID format' });
+    }
     const article = await News.findById(req.params.id);
     if (!article) return res.status(404).json({ error: 'Article not found' });
 
@@ -222,29 +293,17 @@ router.delete('/:id', async (req, res) => {
     }
 
     await News.findByIdAndDelete(req.params.id);
+
+    // Send silent notification to trigger app refresh
+    try {
+      await sendNotification({ title: 'update', body: 'update', silent: true });
+    } catch (e) {
+      console.error('Silent notification failed:', e);
+    }
+
     res.json({ message: 'Article deleted successfully' });
   } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-/**
- * GET /api/news/stats/summary
- * Get news statistics
- */
-router.get('/stats/summary', async (req, res) => {
-  try {
-    const [total, withNotification, byCategory] = await Promise.all([
-      News.countDocuments(),
-      News.countDocuments({ notificationSent: true }),
-      News.aggregate([
-        { $group: { _id: '$category', count: { $sum: 1 } } },
-      ]),
-    ]);
-
-    res.json({ total, withNotification, byCategory });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Failed to delete article' });
   }
 });
 

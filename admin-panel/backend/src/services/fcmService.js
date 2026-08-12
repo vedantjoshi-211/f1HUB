@@ -13,7 +13,7 @@ const { admin } = require('../middleware/authMiddleware');
  * @returns {Promise<{messageId: string, recipientCount: number}>}
  */
 const sendNotification = async (payload) => {
-  const { title, body, imageUrl, navigationRoute = '/home', newsId, target = 'all' } = payload;
+  const { title, body, imageUrl, navigationRoute = '/home', newsId, target = 'all', silent = false } = payload;
 
   if (!admin.apps.length) {
     console.warn('⚠️  Firebase Admin not initialized. Skipping FCM send.');
@@ -27,6 +27,7 @@ const sendNotification = async (payload) => {
     route: navigationRoute,
     click_action: 'FLUTTER_NOTIFICATION_CLICK',
     ...(newsId && { newsId: String(newsId) }),
+    ...(silent && { silent: 'true' }),
     timestamp: String(Date.now()),
   };
 
@@ -36,13 +37,16 @@ const sendNotification = async (payload) => {
     // Send to topic 'all_users' (devices subscribe to this topic)
     const message = {
       topic: 'all_users',
-      notification: {
+      data,
+    };
+
+    if (!silent) {
+      message.notification = {
         title,
         body,
         ...(imageUrl && { imageUrl }),
-      },
-      data,
-      android: {
+      };
+      message.android = {
         notification: {
           channelId: 'f1hub_notifications',
           priority: 'high',
@@ -50,8 +54,8 @@ const sendNotification = async (payload) => {
           ...(imageUrl && { imageUrl }),
         },
         priority: 'high',
-      },
-      apns: {
+      };
+      message.apns = {
         payload: {
           aps: {
             sound: 'default',
@@ -63,8 +67,8 @@ const sendNotification = async (payload) => {
             imageUrl,
           },
         }),
-      },
-    };
+      };
+    }
 
     const response = await messaging.send(message);
     result = { messageId: response, recipientCount: -1 }; // -1 = topic (unknown exact count)
