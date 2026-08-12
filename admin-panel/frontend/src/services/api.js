@@ -3,8 +3,11 @@ import { auth } from './firebase';
 
 // Axios instance pointing to backend
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_URL
+    ? `${import.meta.env.VITE_API_URL}/api`
+    : '/api',
   timeout: 30000,
+  withCredentials: true,
 });
 
 // Request interceptor: attach Firebase ID token
