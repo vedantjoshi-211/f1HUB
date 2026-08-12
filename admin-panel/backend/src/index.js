@@ -22,7 +22,7 @@ app.use(helmet());
 
 // ─── CORS ─────────────────────────────────────────────────────────────────────
 // Restrict to known frontend origins only — never use wildcard with credentials.
-const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
+const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173','https://f1-hub-rho-wheat.vercel.app')
   .split(',')
   .map((o) => o.trim())
   .filter(Boolean);
