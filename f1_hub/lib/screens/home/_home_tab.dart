@@ -441,7 +441,24 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                     const SizedBox(height: 12),
                     ref.watch(newsProvider('All')).when(
                       data: (articles) {
-                        if (articles.isEmpty) return const SizedBox();
+                        if (articles.isEmpty) {
+                          return GestureDetector(
+                            onTap: () => ref.refresh(newsProvider('All')),
+                            child: Container(
+                              height: 80,
+                              alignment: Alignment.center,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.refresh, color: AppColors.textTertiary, size: 24),
+                                  const SizedBox(height: 6),
+                                  Text('No articles yet. Tap to refresh.',
+                                      style: AppTypography.bodySmall.copyWith(color: AppColors.textTertiary)),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
                         return SizedBox(
                           height: 250,
                           child: ListView.builder(
@@ -458,8 +475,28 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                           ),
                         );
                       },
-                      loading: () => _loadingCard(height: 250),
-                      error: (_, __) => const SizedBox(),
+                      loading: () => _loadingCard(height: 80),
+                      error: (e, _) => GestureDetector(
+                        onTap: () => ref.refresh(newsProvider('All')),
+                        child: Container(
+                          height: 80,
+                          decoration: BoxDecoration(
+                            color: AppColors.backgroundCard,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.divider),
+                          ),
+                          alignment: Alignment.center,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.wifi_off_rounded, color: AppColors.f1Red, size: 22),
+                              const SizedBox(height: 6),
+                              Text('Could not load news. Tap to retry.',
+                                  style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary)),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 24),
                   ],

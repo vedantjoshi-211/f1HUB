@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'core/theme/app_theme.dart';
+import 'core/network/api_config.dart';
 import 'firebase_options.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'screens/splash/splash_screen.dart';
@@ -44,6 +47,23 @@ void main() async {
   // Initialize FCM notification service in background
   NotificationService.instance.initialize(navigatorKey).catchError((e) {
     debugPrint('⚠️ NotificationService init warning: $e');
+  });
+
+  // Keep Render backend alive — ping /api/health every 10 minutes
+  // Render free tier sleeps after 15 min inactivity; this prevents cold starts
+  _startBackendKeepAlive();
+}
+
+void _startBackendKeepAlive() {
+  Timer.periodic(const Duration(minutes: 10), (_) async {
+    try {
+      await http
+          .get(Uri.parse('${ApiConfig.backendUrl}/api/health'))
+          .timeout(const Duration(seconds: 10));
+      debugPrint('✅ Backend keep-alive ping sent');
+    } catch (e) {
+      debugPrint('⚠️ Backend keep-alive ping failed: $e');
+    }
   });
 }
 

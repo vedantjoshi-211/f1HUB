@@ -55,7 +55,7 @@ app.use('/api/', globalLimiter);
 // Stricter limiter for public-facing, unauthenticated endpoints
 const publicLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 30,
+  max: 200, // Increased from 30 — mobile app makes multiple concurrent requests
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many requests, please try again later.' },
