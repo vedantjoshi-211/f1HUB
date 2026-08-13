@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../services/auth_service.dart';
 import '../auth/login_screen.dart';
 import '../home/home_screen.dart';
+import '../../services/ad_service.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -84,6 +85,12 @@ class _SplashScreenState extends State<SplashScreen>
       _lightAnimations.add(anim);
     }
 
+    // Pre-load the startup ad
+    AdService.instance.loadInterstitialAd(
+      onAdLoaded: () => debugPrint('Startup ad loaded'),
+      onAdFailedToLoad: () => debugPrint('Startup ad failed to load'),
+    );
+
     _startSequence();
   }
 
@@ -118,10 +125,18 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
     _taglineController.forward();
 
-    // Navigate to login or home based on auth state
+    // Navigate to login or home based on auth state, after showing ad
     await Future.delayed(_navigateDelay);
     if (!mounted) return;
-    _navigateAfterSplash();
+    
+    // Show interstitial ad, then navigate
+    AdService.instance.showInterstitialAd(
+      onAdDismissed: () {
+        if (mounted) {
+          _navigateAfterSplash();
+        }
+      },
+    );
   }
 
   Future<void> _navigateAfterSplash() async {

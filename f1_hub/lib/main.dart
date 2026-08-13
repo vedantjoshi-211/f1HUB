@@ -9,6 +9,8 @@ import 'screens/splash/splash_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'services/notification_service.dart';
 
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+
 /// Global navigator key — used by NotificationService for deep link navigation
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -23,6 +25,9 @@ void main() async {
   } catch (e) {
     debugPrint('⚠️ Firebase init error: $e');
   }
+
+  // Initialize AdMob
+  MobileAds.instance.initialize();
 
   // Lock to portrait
   SystemChrome.setPreferredOrientations([

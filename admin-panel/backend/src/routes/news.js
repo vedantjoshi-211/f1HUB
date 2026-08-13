@@ -25,7 +25,7 @@ router.get('/public', validateNewsQuery, async (req, res) => {
     const skip = (page - 1) * limit;
 
     const filter = { isPublished: true };
-    if (category && category !== 'all') filter.category = category;
+    if (category && category.toLowerCase() !== 'all') filter.category = category;
     if (search) {
       // search is already regex-escaped by the validator sanitizer
       filter.$or = [

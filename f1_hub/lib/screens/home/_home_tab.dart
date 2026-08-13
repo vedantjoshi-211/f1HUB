@@ -25,6 +25,7 @@ import '../news/news_detail_screen.dart';
 import '../profile/profile_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../../widgets/banner_ad_widget.dart';
 
 class HomeTab extends ConsumerStatefulWidget {
   const HomeTab({super.key});
@@ -419,6 +420,10 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                       error: (_, __) => const SizedBox(),
                     ),
                     const SizedBox(height: 32),
+
+                    // --- BANNER AD ---
+                    const BannerAdWidget(),
+                    const SizedBox(height: 16),
 
                     // --- LATEST NEWS ---
                     Row(

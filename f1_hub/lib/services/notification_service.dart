@@ -103,10 +103,17 @@ class NotificationService {
     try {
       FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-      // NOTE: Permission is requested via the in-app dialog in _home_tab.dart.
-      // We intentionally do NOT call requestPermission() here to avoid
-      // showing the native Android dialog before the user has context,
-      // and to prevent a race condition with the custom permission dialog UI.
+      // Request permission on startup as requested
+      try {
+        final settings = await _messaging.requestPermission(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+        debugPrint('Notification permission status: ${settings.authorizationStatus}');
+      } catch (e) {
+        debugPrint('⚠️ Error requesting notification permission at startup: $e');
+      }
 
       try {
         await _messaging.setForegroundNotificationPresentationOptions(

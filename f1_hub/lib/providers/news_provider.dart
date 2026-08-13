@@ -14,16 +14,18 @@ final newsProvider = FutureProvider.family<List<NewsModel>, String?>((ref, categ
   ref.onDispose(() => sub.cancel());
 
   try {
-    final query = category != null && category != 'All' ? '?category=$category' : '';
+    // Lowercase comparison — 'All' and 'all' both mean no filter
+    final isAll = category == null || category.toLowerCase() == 'all';
+    final query = isAll ? '' : '?category=$category';
     final url = '${ApiConfig.backendUrl}/api/news/public$query';
     final response = await http
         .get(Uri.parse(url))
-        .timeout(const Duration(seconds: 4));
+        .timeout(const Duration(seconds: 10));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      final List articles = data['articles'] ?? [];
-      return articles.map((json) => NewsModel.fromJson(json)).toList();
+      final List<dynamic> articles = data['articles'] ?? [];
+      return articles.map<NewsModel>((json) => NewsModel.fromJson(json as Map<String, dynamic>)).toList();
     }
   } catch (e) {
     debugPrint('⚠️ News fetch skipped/failed: $e');
