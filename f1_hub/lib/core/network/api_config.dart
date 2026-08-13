@@ -30,17 +30,19 @@ class ApiConfig {
     defaultValue: '',
   );
 
-  /// Fallback LAN IP for local development only.
-  /// Update this to your machine's LAN IP when developing locally.
-  static const String _devLanIp = '10.190.246.242';
+  /// Production Render URL — used as the default for all mobile devices.
+  /// Override via --dart-define=BACKEND_URL for local development.
+  static const String _productionUrl = 'https://f1hub-2vbq.onrender.com';
 
   static String get backendUrl {
-    // Use injected URL if provided (production / CI builds)
+    // 1. Use explicitly injected URL if provided (e.g. local dev via --dart-define)
     if (_injectedBackendUrl.isNotEmpty) return _injectedBackendUrl;
 
-    // Fallback for local development
+    // 2. Web in dev — use localhost
     if (kIsWeb) return 'http://localhost:5000';
-    return 'http://$_devLanIp:5000';
+
+    // 3. All mobile devices — use production Render URL
+    return _productionUrl;
   }
 
   /// Whether the app is pointing at a production backend (HTTPS).

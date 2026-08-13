@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_theme.dart';
+import '../../widgets/banner_ad_widget.dart';
 
 enum GameState {
   idle,
@@ -201,6 +202,9 @@ class _ReactionTestScreenState extends State<ReactionTestScreen> {
 
               // Action instructions
               _buildInstructions(),
+              const SizedBox(height: 16),
+              // Banner Ad at the bottom
+              const Center(child: BannerAdWidget()),
               const SizedBox(height: 24),
             ],
           ),

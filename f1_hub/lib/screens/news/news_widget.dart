@@ -80,39 +80,41 @@ class NewsCardWidget extends StatelessWidget {
                 ),
               ],
             ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.access_time, size: 12, color: AppColors.textTertiary),
-                      const SizedBox(width: 4),
-                      Text(
-                        timeago.format(news.createdAt),
-                        style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary, fontSize: 10),
-                      ),
-                      if (news.author != null && news.author!.isNotEmpty) ...[
-                        const Spacer(),
-                        Flexible(
-                          child: Text(
-                            news.author!,
-                            style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary, fontSize: 10),
-                            overflow: TextOverflow.ellipsis,
-                          ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.access_time, size: 12, color: AppColors.textTertiary),
+                        const SizedBox(width: 4),
+                        Text(
+                          timeago.format(news.createdAt),
+                          style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary, fontSize: 10),
                         ),
+                        if (news.author != null && news.author!.isNotEmpty) ...[
+                          const Spacer(),
+                          Flexible(
+                            child: Text(
+                              news.author!,
+                              style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary, fontSize: 10),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    news.title,
-                    style: AppTypography.titleMedium.copyWith(fontSize: 14, height: 1.3),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      news.title,
+                      style: AppTypography.titleMedium.copyWith(fontSize: 14, height: 1.3),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

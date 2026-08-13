@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
+import '../../widgets/banner_ad_widget.dart';
 import '../../widgets/common/grid_pit_card.dart';
 import '../../widgets/common/podium_widget.dart';
 import '../../core/utils/app_utils.dart';
@@ -121,6 +122,9 @@ class _StandingsScreenState extends ConsumerState<StandingsScreen>
             _buildPodiumCard(drivers),
             const SizedBox(height: 16),
             _buildDriversFullOrder(drivers),
+            const SizedBox(height: 20),
+            // --- BANNER AD below standings list ---
+            const Center(child: BannerAdWidget()),
             const SizedBox(height: 32),
           ],
         );
@@ -573,6 +577,8 @@ class DriverDetailScreen extends StatelessWidget {
                             teamColor),
                     ],
                   ),
+                  const SizedBox(height: 24),
+                  const Center(child: BannerAdWidget()),
                   const SizedBox(height: 32),
                 ],
               ),
@@ -881,6 +887,8 @@ class TeamDetailScreen extends ConsumerWidget {
                     loading: () => const Center(child: CircularProgressIndicator(color: AppColors.f1Red)),
                     error: (e, _) => Text('Error loading drivers: $e', style: const TextStyle(color: Colors.red)),
                   ),
+                  const SizedBox(height: 24),
+                  const Center(child: BannerAdWidget()),
                   const SizedBox(height: 32),
                 ],
               ),

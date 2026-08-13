@@ -8,8 +8,18 @@ class AdService {
 
   InterstitialAd? _interstitialAd;
   bool _isInterstitialAdLoading = false;
+  DateTime? _lastInterstitialShown;
 
-  /// Test IDs as provided. Remember to replace with production IDs later!
+  /// Minimum gap between interstitial ads (2 minutes)
+  static const _interstitialCooldown = Duration(minutes: 2);
+
+  /// Returns true if enough time has passed since the last interstitial
+  bool get canShowInterstitial {
+    if (_lastInterstitialShown == null) return true;
+    return DateTime.now().difference(_lastInterstitialShown!) >= _interstitialCooldown;
+  }
+
+  /// Test IDs — replace with real production IDs before release!
   static String get bannerAdUnitId {
     if (Platform.isAndroid) {
       return 'ca-app-pub-3940256099942544/6300978111';
@@ -30,15 +40,19 @@ class AdService {
     }
   }
 
-  /// Loads an Interstitial Ad. It takes a callback to notify when the ad is ready or failed.
+  /// Preloads an interstitial silently in background so it's ready when needed.
+  void preloadInterstitialAd() {
+    if (_isInterstitialAdLoading || _interstitialAd != null) return;
+    loadInterstitialAd(onAdLoaded: () {}, onAdFailedToLoad: () {});
+  }
+
+  /// Loads an Interstitial Ad.
   void loadInterstitialAd({required VoidCallback onAdLoaded, required VoidCallback onAdFailedToLoad}) {
     if (_isInterstitialAdLoading || _interstitialAd != null) {
       if (_interstitialAd != null) onAdLoaded();
       return;
     }
-
     _isInterstitialAdLoading = true;
-
     InterstitialAd.load(
       adUnitId: interstitialAdUnitId,
       request: const AdRequest(),
@@ -59,22 +73,26 @@ class AdService {
     );
   }
 
-  /// Shows the loaded Interstitial Ad. Takes a callback to notify when the ad is dismissed.
+  /// Shows the loaded interstitial if cooldown has passed.
+  /// Calls [onAdDismissed] immediately if ad not ready or cooldown active.
   void showInterstitialAd({required VoidCallback onAdDismissed}) {
-    if (_interstitialAd == null) {
-      debugPrint('Warning: attempt to show interstitial before loaded.');
+    if (_interstitialAd == null || !canShowInterstitial) {
+      debugPrint('Interstitial skipped: ${_interstitialAd == null ? "not loaded" : "cooldown active"}');
       onAdDismissed();
       return;
     }
 
     _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
       onAdShowedFullScreenContent: (ad) {
+        _lastInterstitialShown = DateTime.now();
         debugPrint('InterstitialAd showed fullscreen content.');
       },
       onAdDismissedFullScreenContent: (ad) {
         debugPrint('InterstitialAd dismissed.');
         ad.dispose();
         _interstitialAd = null;
+        // Preload next one right after dismiss
+        preloadInterstitialAd();
         onAdDismissed();
       },
       onAdFailedToShowFullScreenContent: (ad, error) {

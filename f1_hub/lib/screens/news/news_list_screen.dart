@@ -5,6 +5,7 @@ import 'package:timeago/timeago.dart' as timeago;
 import '../../core/theme/app_theme.dart';
 import '../../models/news_model.dart';
 import '../../providers/news_provider.dart';
+import '../../widgets/banner_ad_widget.dart';
 import 'news_detail_screen.dart';
 
 class NewsListScreen extends ConsumerStatefulWidget {
@@ -109,12 +110,7 @@ class _NewsListScreenState extends ConsumerState<NewsListScreen> {
                 return RefreshIndicator(
                   onRefresh: () async => ref.refresh(newsProvider(_selectedCategory)),
                   color: AppColors.f1Red,
-                  child: ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 16),
-                    itemBuilder: (context, index) => _buildListTile(filtered[index]),
-                  ),
+                  child: _buildNewsList(filtered),
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator(color: AppColors.f1Red)),
@@ -126,7 +122,39 @@ class _NewsListScreenState extends ConsumerState<NewsListScreen> {
     );
   }
 
+  /// Builds the news list with a banner ad injected after every 2 articles.
+  /// Pattern: article, article, AD, article, article, AD, ...
+  Widget _buildNewsList(List<NewsModel> articles) {
+    // Total items = articles + one ad slot for every 2 articles
+    final adSlotCount = articles.length ~/ 2;
+    final totalItems = articles.length + adSlotCount;
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: totalItems,
+      itemBuilder: (context, index) {
+        // Every 3rd item (0-indexed positions 2, 5, 8...) is an ad
+        final isAdSlot = (index + 1) % 3 == 0;
+        if (isAdSlot) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Center(child: const BannerAdWidget()),
+          );
+        }
+        // Map virtual index to article index
+        final adsBefore = index ~/ 3;
+        final articleIndex = index - adsBefore;
+        if (articleIndex >= articles.length) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: _buildListTile(articles[articleIndex]),
+        );
+      },
+    );
+  }
+
   Widget _buildCategoryChips() {
+
     return SizedBox(
       height: 56,
       child: ListView.separated(

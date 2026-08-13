@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_theme.dart';
+import '../../widgets/banner_ad_widget.dart';
 import 'team_radio_screen.dart';
 import 'reaction_test_screen.dart';
 import 'wallpapers_screen.dart';
@@ -54,15 +55,12 @@ class PaddockScreen extends StatelessWidget {
               ),
             ),
 
-            // Navigation Grid
+            // Navigation Grid — SliverList so we can inject a banner ad between tiles
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              sliver: SliverGrid.count(
-                crossAxisCount: 1,
-                mainAxisSpacing: 16,
-                childAspectRatio: 2.2,
-                children: [
-                  // Team Radio Card
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  // Card 1 — Team Radio
                   _buildMenuCard(
                     context,
                     title: 'TEAM RADIO',
@@ -73,8 +71,9 @@ class PaddockScreen extends StatelessWidget {
                     accentColor: AppColors.f1Red,
                     screen: const TeamRadioScreen(),
                   ),
+                  const SizedBox(height: 16),
 
-                  // Reaction Game Card
+                  // Card 2 — Reaction Game
                   _buildMenuCard(
                     context,
                     title: 'START REACTION',
@@ -85,8 +84,13 @@ class PaddockScreen extends StatelessWidget {
                     accentColor: AppColors.racingGold,
                     screen: const ReactionTestScreen(),
                   ),
+                  const SizedBox(height: 16),
 
-                  // Wallpapers Card
+                  // --- BANNER AD between tiles 2 & 3 ---
+                  const Center(child: BannerAdWidget()),
+                  const SizedBox(height: 16),
+
+                  // Card 3 — Wallpapers
                   _buildMenuCard(
                     context,
                     title: 'F1 WALLPAPERS',
@@ -97,8 +101,9 @@ class PaddockScreen extends StatelessWidget {
                     accentColor: AppColors.tealAccent,
                     screen: const WallpapersScreen(),
                   ),
+                  const SizedBox(height: 16),
 
-                  // Chat with fans Card
+                  // Card 4 — Chat with Fans
                   _buildMenuCard(
                     context,
                     title: 'CHAT WITH FANS',
@@ -106,10 +111,10 @@ class PaddockScreen extends StatelessWidget {
                     description: 'Connect with other F1 fans in our official WhatsApp community.',
                     icon: Icons.chat_bubble_outline,
                     gradientColors: [const Color(0xFF071C0F), const Color(0xFF040E07)],
-                    accentColor: const Color(0xFF25D366), // WhatsApp Green
+                    accentColor: const Color(0xFF25D366),
                     url: 'https://chat.whatsapp.com/KcUlGGAfQZy2DpBUVVOAEh',
                   ),
-                ],
+                ]),
               ),
             ),
             const SliverToBoxAdapter(

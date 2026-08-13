@@ -460,10 +460,10 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                           );
                         }
                         return SizedBox(
-                          height: 250,
+                          height: 220,
                           child: ListView.builder(
                             scrollDirection: Axis.horizontal,
-                            itemCount: articles.length > 3 ? 3 : articles.length,
+                            itemCount: articles.length > 5 ? 5 : articles.length,
                             itemBuilder: (context, index) {
                               return NewsCardWidget(
                                 news: articles[index],
@@ -475,7 +475,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                           ),
                         );
                       },
-                      loading: () => _loadingCard(height: 80),
+                      loading: () => _loadingCard(height: 220),
                       error: (e, _) => GestureDetector(
                         onTap: () => ref.refresh(newsProvider('All')),
                         child: Container(

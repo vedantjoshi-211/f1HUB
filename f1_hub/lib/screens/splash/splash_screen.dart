@@ -125,18 +125,11 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
     _taglineController.forward();
 
-    // Navigate to login or home based on auth state, after showing ad
+    // Navigate to login or home based on auth state
     await Future.delayed(_navigateDelay);
     if (!mounted) return;
     
-    // Show interstitial ad, then navigate
-    AdService.instance.showInterstitialAd(
-      onAdDismissed: () {
-        if (mounted) {
-          _navigateAfterSplash();
-        }
-      },
-    );
+    _navigateAfterSplash();
   }
 
   Future<void> _navigateAfterSplash() async {

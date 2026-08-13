@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/app_theme.dart';
+import '../../services/ad_service.dart';
 import '../race/race_weekend_screen.dart';
 import '../schedule/schedule_screen.dart';
 import '../standings/standings_screen.dart';
@@ -27,6 +28,8 @@ class _HomeScreenState extends State<HomeScreen> {
         _selectedIndex = args['tabIndex'] as int;
       }
       _initialized = true;
+      // Preload interstitial ready for PIT WALL tap
+      AdService.instance.preloadInterstitialAd();
     }
   }
 
@@ -40,7 +43,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onItemTapped(int index) {
     HapticFeedback.lightImpact();
-    setState(() => _selectedIndex = index);
+    // Show interstitial ad when user taps PIT WALL (index 2)
+    if (index == 2 && _selectedIndex != 2) {
+      AdService.instance.showInterstitialAd(onAdDismissed: () {
+        if (mounted) setState(() => _selectedIndex = 2);
+      });
+    } else {
+      setState(() => _selectedIndex = index);
+    }
   }
 
   @override
