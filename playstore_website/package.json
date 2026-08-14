@@ -1,0 +1,8 @@
+{
+  "name": "f1hub-playstore-website",
+  "version": "1.0.0",
+  "description": "F1 HUB Play Store Privacy Policy and Terms",
+  "scripts": {
+    "build": "echo 'No build step required'"
+  }
+}
