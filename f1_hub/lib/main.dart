@@ -29,7 +29,20 @@ void main() async {
     debugPrint('⚠️ Firebase init error: $e');
   }
 
-  // Initialize AdMob
+  // Initialize AdMob with test device configuration
+  // To get your device's test ID: run the app and look for
+  // "Use RequestConfiguration.Builder().setTestDeviceIds..." in the debug console.
+  // Then replace the placeholder below with your actual device ID.
+  MobileAds.instance.updateRequestConfiguration(
+    RequestConfiguration(
+      testDeviceIds: [
+        '43850B9E5CC34C8828A3F0D7B77B65A2',
+        // Add your physical device's AdMob test device ID here.
+        // Run the app once, check logcat for "Use RequestConfiguration.Builder().setTestDeviceIds"
+        // and copy the ID shown there (e.g. 'ABCDEF1234567890ABCDEF1234567890').
+      ],
+    ),
+  );
   MobileAds.instance.initialize();
 
   // Lock to portrait

@@ -20,19 +20,18 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
   }
 
   void _loadAd() {
+    debugPrint('🟡 BannerAd: attempting to load. Unit ID: ${AdService.bannerAdUnitId}');
     _bannerAd = BannerAd(
       adUnitId: AdService.bannerAdUnitId,
       request: const AdRequest(),
       size: AdSize.banner,
       listener: BannerAdListener(
         onAdLoaded: (ad) {
-          debugPrint('$ad loaded.');
-          setState(() {
-            _isLoaded = true;
-          });
+          debugPrint('✅ BannerAd loaded successfully.');
+          setState(() => _isLoaded = true);
         },
         onAdFailedToLoad: (ad, error) {
-          debugPrint('BannerAd failed to load: $error');
+          debugPrint('❌ BannerAd failed to load. Code: ${error.code}, Message: ${error.message}');
           ad.dispose();
         },
       ),

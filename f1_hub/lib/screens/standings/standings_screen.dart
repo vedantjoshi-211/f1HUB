@@ -121,10 +121,10 @@ class _StandingsScreenState extends ConsumerState<StandingsScreen>
           children: [
             _buildPodiumCard(drivers),
             const SizedBox(height: 16),
-            _buildDriversFullOrder(drivers),
-            const SizedBox(height: 20),
-            // --- BANNER AD below standings list ---
+            // --- BANNER AD between podium cards and driver list ---
             const Center(child: BannerAdWidget()),
+            const SizedBox(height: 16),
+            _buildDriversFullOrder(drivers),
             const SizedBox(height: 32),
           ],
         );
