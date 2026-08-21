@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router-dom';
-import { Bell, Plus } from 'lucide-react';
+import { Bell, Plus, Menu } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const routeTitles = {
@@ -12,7 +12,12 @@ const routeTitles = {
   '/settings': { title: 'Settings', subtitle: 'API keys & configuration' },
 };
 
-const TopBar = () => {
+/**
+ * TopBar component.
+ * On mobile (<lg) shows a hamburger button that triggers the sidebar drawer.
+ * `onMenuToggle` prop is wired up in AdminLayout (App.jsx).
+ */
+const TopBar = ({ onMenuToggle }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const isEditPage = location.pathname.startsWith('/news/edit/');
@@ -30,36 +35,50 @@ const TopBar = () => {
   });
 
   return (
-    <header className="h-16 bg-bg-secondary border-b border-border flex items-center justify-between px-6 flex-shrink-0">
-      {/* Title */}
-      <div>
-        <h2 className="text-white font-black text-lg tracking-tight leading-none">
-          {routeInfo.title}
-        </h2>
-        <p className="text-text-tertiary text-xs mt-0.5">{routeInfo.subtitle}</p>
+    <header className="h-14 lg:h-16 bg-bg-secondary border-b border-border flex items-center justify-between px-4 lg:px-6 flex-shrink-0">
+      {/* Left: hamburger (mobile only) + page title */}
+      <div className="flex items-center gap-3 min-w-0">
+        {/* Hamburger — mobile only */}
+        <button
+          onClick={onMenuToggle}
+          className="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg text-text-secondary
+                     hover:text-white hover:bg-bg-elevated transition-colors flex-shrink-0"
+          aria-label="Open menu"
+        >
+          <Menu size={20} />
+        </button>
+
+        {/* Page title */}
+        <div className="min-w-0">
+          <h2 className="text-white font-black text-base lg:text-lg tracking-tight leading-none truncate">
+            {routeInfo.title}
+          </h2>
+          <p className="text-text-tertiary text-xs mt-0.5 hidden sm:block">{routeInfo.subtitle}</p>
+        </div>
       </div>
 
       {/* Right actions */}
-      <div className="flex items-center gap-4">
-        {/* Date */}
-        <span className="text-text-tertiary text-xs hidden md:block">{formatted}</span>
+      <div className="flex items-center gap-2 lg:gap-4 flex-shrink-0">
+        {/* Date — hidden on small screens */}
+        <span className="text-text-tertiary text-xs hidden lg:block">{formatted}</span>
 
         {/* Quick add news button */}
         {location.pathname === '/news' && (
           <button
             onClick={() => navigate('/news/add')}
-            className="btn-primary text-sm py-2 px-4"
+            className="btn-primary text-xs sm:text-sm py-2 px-3 sm:px-4"
           >
             <Plus size={16} />
-            Add Article
+            <span className="hidden sm:inline">Add Article</span>
+            <span className="sm:hidden">Add</span>
           </button>
         )}
 
-        {/* Quick notify button */}
+        {/* Quick notify badge */}
         {location.pathname === '/notifications' && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-f1-teal animate-pulse-red" />
-            <span className="text-f1-teal text-xs font-bold uppercase tracking-widest">FCM Live</span>
+            <span className="text-f1-teal text-xs font-bold uppercase tracking-widest hidden sm:inline">FCM Live</span>
           </div>
         )}
       </div>

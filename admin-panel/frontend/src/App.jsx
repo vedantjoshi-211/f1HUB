@@ -1,3 +1,4 @@
+import { useState, useCallback, useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import Sidebar from './components/Sidebar';
@@ -11,20 +12,43 @@ import NavigationConfig from './pages/NavigationConfig';
 import Users from './pages/Users';
 import Settings from './pages/Settings';
 
-// Protected layout with sidebar + topbar
-const AdminLayout = ({ children }) => (
-  <div className="flex h-screen bg-bg-primary overflow-hidden">
-    <Sidebar />
-    <div className="flex-1 flex flex-col overflow-hidden">
-      <TopBar />
-      <main className="flex-1 overflow-y-auto p-6">
-        <div className="max-w-7xl mx-auto animate-fade-in">
-          {children}
-        </div>
-      </main>
+/**
+ * Protected layout with sidebar + topbar.
+ * Manages the mobile sidebar open/close state and passes it to child components.
+ */
+const AdminLayout = ({ children }) => {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const openSidebar = useCallback(() => setSidebarOpen(true), []);
+  const closeSidebar = useCallback(() => setSidebarOpen(false), []);
+
+  // Lock body scroll when mobile drawer is open
+  useEffect(() => {
+    if (sidebarOpen) {
+      document.body.classList.add('drawer-open');
+    } else {
+      document.body.classList.remove('drawer-open');
+    }
+    return () => document.body.classList.remove('drawer-open');
+  }, [sidebarOpen]);
+
+  return (
+    <div className="flex h-screen bg-bg-primary overflow-hidden">
+      {/* Sidebar: handles its own desktop/mobile rendering internally */}
+      <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
+
+      {/* Main content area */}
+      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
+        <TopBar onMenuToggle={openSidebar} />
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+          <div className="max-w-7xl mx-auto animate-fade-in">
+            {children}
+          </div>
+        </main>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 // Auth guard
 const ProtectedRoute = ({ children }) => {

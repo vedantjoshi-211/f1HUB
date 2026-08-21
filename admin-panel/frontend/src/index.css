@@ -164,7 +164,11 @@
 
   /* ── Page header ── */
   .page-header {
-    @apply flex items-center justify-between mb-8;
+    @apply flex flex-col justify-between gap-4 mb-6;
+
+    @screen sm {
+      @apply flex-row items-center mb-8;
+    }
   }
 
   .page-title {
@@ -210,5 +214,8 @@
     @apply bg-bg-card/80 backdrop-blur-sm border border-border;
   }
 
-
+  /* ── Mobile drawer body lock ── */
+  .drawer-open {
+    overflow: hidden;
+  }
 }
