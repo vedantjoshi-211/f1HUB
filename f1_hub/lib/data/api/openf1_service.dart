@@ -53,8 +53,9 @@ class OpenF1Service {
   // ---------------------------------------------------------------------------
   // Race Control (flags, SC, VSC, DRS zones, penalties)
   // ---------------------------------------------------------------------------
-  Future<List<dynamic>> getRaceControl({Map<String, dynamic>? queryParameters}) =>
-      _get('race_control', queryParameters: queryParameters);
+  Future<List<dynamic>> getRaceControl({
+    Map<String, dynamic>? queryParameters,
+  }) => _get('race_control', queryParameters: queryParameters);
 
   // ---------------------------------------------------------------------------
   // Tyre Stints
@@ -82,7 +83,10 @@ class OpenF1Service {
     Map<String, dynamic>? queryParameters,
   }) async {
     try {
-      final response = await _dio.get(endpoint, queryParameters: queryParameters);
+      final response = await _dio.get(
+        endpoint,
+        queryParameters: queryParameters,
+      );
       if (response.data is List) {
         return response.data as List<dynamic>;
       }
@@ -96,7 +100,9 @@ class OpenF1Service {
 
   Exception _handleError(DioException error, String endpoint) {
     if (error.response != null) {
-      return Exception('[$endpoint] API ${error.response?.statusCode}: ${error.response?.statusMessage}');
+      return Exception(
+        '[$endpoint] API ${error.response?.statusCode}: ${error.response?.statusMessage}',
+      );
     }
     return Exception('[$endpoint] Network error: ${error.message}');
   }

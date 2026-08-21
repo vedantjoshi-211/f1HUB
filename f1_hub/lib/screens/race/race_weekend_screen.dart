@@ -39,7 +39,10 @@ class RaceWeekendScreen extends ConsumerWidget {
           loading: () => const Center(
             child: CircularProgressIndicator(color: AppColors.f1Red),
           ),
-          error: (e, _) => _buildError(e.toString(), () => ref.refresh(latestSessionProvider)),
+          error: (e, _) => _buildError(
+            e.toString(),
+            () => ref.refresh(latestSessionProvider),
+          ),
         ),
       ),
     );
@@ -54,16 +57,25 @@ class RaceWeekendScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.sensors_off, size: 48, color: AppColors.textTertiary),
+              const Icon(
+                Icons.sensors_off,
+                size: 48,
+                color: AppColors.textTertiary,
+              ),
               const SizedBox(height: 16),
-              Text('NO ACTIVE LIVE SESSION NOW', style: AppTypography.headlineSmall),
+              Text(
+                'NO ACTIVE LIVE SESSION NOW',
+                style: AppTypography.headlineSmall,
+              ),
               const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Text(
                   'Check back during the live session time displayed above to see real-time timing & positions.',
                   textAlign: TextAlign.center,
-                  style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
             ],
@@ -82,7 +94,13 @@ class RaceWeekendScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           Text('Failed to load', style: AppTypography.headlineSmall),
           const SizedBox(height: 8),
-          Text(msg, textAlign: TextAlign.center, style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary)),
+          Text(
+            msg,
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: retry,
@@ -110,15 +128,46 @@ class RaceWeekendScreen extends ConsumerWidget {
         const SliverToBoxAdapter(child: PitwallCountdownBanner()),
 
         // Header
-    SliverToBoxAdapter(child: _buildHeroHeader(session, weatherAsync.when(data: (w) => w, loading: () => null, error: (_, __) => null), timezone)),
+        SliverToBoxAdapter(
+          child: _buildHeroHeader(
+            session,
+            weatherAsync.when(
+              data: (w) => w,
+              loading: () => null,
+              error: (_, __) => null,
+            ),
+            timezone,
+          ),
+        ),
 
         // 1. Live Positions
-        _buildSectionHeader(session.isCompleted ? 'FINAL CLASSIFICATION' : 'LIVE POSITIONS'),
+        _buildSectionHeader(
+          session.isCompleted ? 'FINAL CLASSIFICATION' : 'LIVE POSITIONS',
+        ),
         SliverToBoxAdapter(
           child: positionsAsync.when(
-            data: (positions) => _buildPositionsList(positions, driversAsync.when(data: (d) => d, loading: () => [], error: (_, __) => []), session),
-            loading: () => const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator(color: AppColors.f1Red))),
-            error: (e, _) => Padding(padding: const EdgeInsets.all(16), child: Text('Error: $e', style: const TextStyle(color: AppColors.textSecondary))),
+            data: (positions) => _buildPositionsList(
+              positions,
+              driversAsync.when(
+                data: (d) => d,
+                loading: () => [],
+                error: (_, __) => [],
+              ),
+              session,
+            ),
+            loading: () => const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: CircularProgressIndicator(color: AppColors.f1Red),
+              ),
+            ),
+            error: (e, _) => Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                'Error: $e',
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+            ),
           ),
         ),
 
@@ -126,10 +175,17 @@ class RaceWeekendScreen extends ConsumerWidget {
         _buildSectionHeader('TRACK CONDITIONS'),
         SliverToBoxAdapter(
           child: weatherAsync.when(
-            data: (w) => w != null ? _buildWeatherCard(w) : Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text('No weather data.', style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary)),
-            ),
+            data: (w) => w != null
+                ? _buildWeatherCard(w)
+                : Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      'No weather data.',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
             loading: () => const SizedBox(),
             error: (_, __) => const SizedBox(),
           ),
@@ -139,9 +195,24 @@ class RaceWeekendScreen extends ConsumerWidget {
         _buildSectionHeader('TYRE STRATEGY'),
         SliverToBoxAdapter(
           child: stintsAsync.when(
-            data: (stints) => _buildTyreStints(stints, driversAsync.when(data: (d) => d, loading: () => [], error: (_, __) => [])),
-            loading: () => const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator(color: AppColors.f1Red))),
-            error: (e, _) => Padding(padding: const EdgeInsets.all(16), child: Text('No data', style: AppTypography.bodySmall)),
+            data: (stints) => _buildTyreStints(
+              stints,
+              driversAsync.when(
+                data: (d) => d,
+                loading: () => [],
+                error: (_, __) => [],
+              ),
+            ),
+            loading: () => const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: CircularProgressIndicator(color: AppColors.f1Red),
+              ),
+            ),
+            error: (e, _) => Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text('No data', style: AppTypography.bodySmall),
+            ),
           ),
         ),
 
@@ -150,22 +221,47 @@ class RaceWeekendScreen extends ConsumerWidget {
         SliverToBoxAdapter(
           child: raceControlAsync.when(
             data: (msgs) => _buildRaceControl(msgs, timezone),
-            loading: () => const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator(color: AppColors.f1Red))),
-            error: (e, _) => Padding(padding: const EdgeInsets.all(16), child: Text('No data', style: AppTypography.bodySmall)),
+            loading: () => const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: CircularProgressIndicator(color: AppColors.f1Red),
+              ),
+            ),
+            error: (e, _) => Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text('No data', style: AppTypography.bodySmall),
+            ),
           ),
         ),
 
         // 5. Other Info (Session Schedule)
         _buildSectionHeader('SESSION SCHEDULE'),
-        SliverToBoxAdapter(child: _buildSessionSchedule(ref, session, timezone)),
+        SliverToBoxAdapter(
+          child: _buildSessionSchedule(ref, session, timezone),
+        ),
 
         // 6. Pit Stops
         _buildSectionHeader('PIT STOPS'),
         SliverToBoxAdapter(
           child: pitsAsync.when(
-            data: (pits) => _buildPitStops(pits, driversAsync.when(data: (d) => d, loading: () => [], error: (_, __) => [])),
-            loading: () => const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator(color: AppColors.f1Red))),
-            error: (e, _) => Padding(padding: const EdgeInsets.all(16), child: Text('No data', style: AppTypography.bodySmall)),
+            data: (pits) => _buildPitStops(
+              pits,
+              driversAsync.when(
+                data: (d) => d,
+                loading: () => [],
+                error: (_, __) => [],
+              ),
+            ),
+            loading: () => const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: CircularProgressIndicator(color: AppColors.f1Red),
+              ),
+            ),
+            error: (e, _) => Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text('No data', style: AppTypography.bodySmall),
+            ),
           ),
         ),
 
@@ -195,7 +291,11 @@ class RaceWeekendScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeroHeader(SessionModel session, WeatherModel? weather, AppTimezone timezone) {
+  Widget _buildHeroHeader(
+    SessionModel session,
+    WeatherModel? weather,
+    AppTimezone timezone,
+  ) {
     final isLive = session.isLive;
     final dateStr = session.dateStart != null
         ? '${formatDateTimeInZone(session.dateStart!, timezone, 'EEE d MMM · HH:mm')} ${timezone.displayName}'
@@ -211,7 +311,9 @@ class RaceWeekendScreen extends ConsumerWidget {
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isLive ? AppColors.f1Red.withValues(alpha: 0.7) : AppColors.divider,
+          color: isLive
+              ? AppColors.f1Red.withValues(alpha: 0.7)
+              : AppColors.divider,
           width: isLive ? 1.5 : 1,
         ),
         boxShadow: isLive ? AppShadows.redGlow : null,
@@ -224,26 +326,37 @@ class RaceWeekendScreen extends ConsumerWidget {
             children: [
               if (isLive)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   color: AppColors.f1Red,
                   child: Text('LIVE', style: AppTypography.liveLabel),
                 )
               else
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     border: Border.all(color: AppColors.divider),
                   ),
                   child: Text(
                     session.isCompleted ? 'COMPLETED' : 'UPCOMING',
-                    style: AppTypography.liveLabel.copyWith(color: AppColors.textSecondary),
+                    style: AppTypography.liveLabel.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ),
               const Spacer(),
               if (weather != null)
                 Text(
                   '${weather.airTemperature?.toStringAsFixed(0) ?? '--'}°C AIR · ${weather.trackTemperature?.toStringAsFixed(0) ?? '--'}°C TRACK',
-                  style: AppTypography.labelSmall.copyWith(color: AppColors.textSecondary, letterSpacing: 1),
+                  style: AppTypography.labelSmall.copyWith(
+                    color: AppColors.textSecondary,
+                    letterSpacing: 1,
+                  ),
                 ),
             ],
           ),
@@ -254,13 +367,21 @@ class RaceWeekendScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            session.meetingKey > 0 ? '${session.location} · ${session.countryName}' : session.countryName,
-            style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+            session.meetingKey > 0
+                ? '${session.location} · ${session.countryName}'
+                : session.countryName,
+            style: AppTypography.bodyMedium.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              const Icon(Icons.schedule, size: 13, color: AppColors.textTertiary),
+              const Icon(
+                Icons.schedule,
+                size: 13,
+                color: AppColors.textTertiary,
+              ),
               const SizedBox(width: 5),
               Text(dateStr, style: AppTypography.bodySmall),
             ],
@@ -270,18 +391,31 @@ class RaceWeekendScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSessionSchedule(WidgetRef ref, SessionModel latestSession, AppTimezone timezone) {
-    final sessionsAsync = ref.watch(sessionsForMeetingProvider(latestSession.meetingKey));
+  Widget _buildSessionSchedule(
+    WidgetRef ref,
+    SessionModel latestSession,
+    AppTimezone timezone,
+  ) {
+    final sessionsAsync = ref.watch(
+      sessionsForMeetingProvider(latestSession.meetingKey),
+    );
     return sessionsAsync.when(
       data: (sessions) {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
-            children: sessions.map((s) => _buildSessionTile(s, timezone)).toList(),
+            children: sessions
+                .map((s) => _buildSessionTile(s, timezone))
+                .toList(),
           ),
         );
       },
-      loading: () => const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator(color: AppColors.f1Red))),
+      loading: () => const Center(
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: CircularProgressIndicator(color: AppColors.f1Red),
+        ),
+      ),
       error: (_, __) => const SizedBox(),
     );
   }
@@ -291,7 +425,9 @@ class RaceWeekendScreen extends ConsumerWidget {
     final isCompleted = session.isCompleted;
     final Color statusColor = isLive
         ? AppColors.f1Red
-        : isCompleted ? AppColors.textTertiary : AppColors.textSecondary;
+        : isCompleted
+        ? AppColors.textTertiary
+        : AppColors.textSecondary;
 
     final dateStr = session.dateStart != null
         ? '${formatDateTimeInZone(session.dateStart!, timezone, 'EEE, HH:mm')} ${timezone.displayName}'
@@ -301,10 +437,14 @@ class RaceWeekendScreen extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: isLive ? AppColors.f1Red.withValues(alpha: 0.08) : AppColors.backgroundCard,
+        color: isLive
+            ? AppColors.f1Red.withValues(alpha: 0.08)
+            : AppColors.backgroundCard,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: isLive ? AppColors.f1Red.withValues(alpha: 0.4) : AppColors.divider,
+          color: isLive
+              ? AppColors.f1Red.withValues(alpha: 0.4)
+              : AppColors.divider,
         ),
       ),
       child: Row(
@@ -324,10 +464,15 @@ class RaceWeekendScreen extends ConsumerWidget {
               children: [
                 Text(
                   session.sessionName.toUpperCase(),
-                  style: AppTypography.titleMedium.copyWith(color: AppColors.textPrimary),
+                  style: AppTypography.titleMedium.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
                 ),
                 const SizedBox(height: 2),
-                Text(dateStr, style: AppTypography.bodySmall.copyWith(color: statusColor)),
+                Text(
+                  dateStr,
+                  style: AppTypography.bodySmall.copyWith(color: statusColor),
+                ),
               ],
             ),
           ),
@@ -338,7 +483,11 @@ class RaceWeekendScreen extends ConsumerWidget {
               child: Text('LIVE', style: AppTypography.liveLabel),
             )
           else if (isCompleted)
-            const Icon(Icons.check_circle_outline, color: AppColors.textTertiary, size: 18)
+            const Icon(
+              Icons.check_circle_outline,
+              color: AppColors.textTertiary,
+              size: 18,
+            )
           else
             const Icon(Icons.schedule, color: AppColors.textTertiary, size: 18),
         ],
@@ -353,16 +502,40 @@ class RaceWeekendScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: AppColors.backgroundCard,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: w.isRaining ? Colors.blue.withValues(alpha: 0.4) : AppColors.divider),
+        border: Border.all(
+          color: w.isRaining
+              ? Colors.blue.withValues(alpha: 0.4)
+              : AppColors.divider,
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _weatherItem(Icons.thermostat, '${w.airTemperature?.toStringAsFixed(1) ?? '--'}°C', 'AIR'),
-          _weatherItem(Icons.local_fire_department, '${w.trackTemperature?.toStringAsFixed(1) ?? '--'}°C', 'TRACK'),
-          _weatherItem(Icons.water_drop, '${w.humidity?.toStringAsFixed(0) ?? '--'}%', 'HUMIDITY'),
-          _weatherItem(w.isRaining ? Icons.umbrella : Icons.wb_sunny, w.isRaining ? 'RAIN' : 'DRY', 'STATUS'),
-          _weatherItem(Icons.air, '${w.windSpeed?.toStringAsFixed(1) ?? '--'} m/s', 'WIND'),
+          _weatherItem(
+            Icons.thermostat,
+            '${w.airTemperature?.toStringAsFixed(1) ?? '--'}°C',
+            'AIR',
+          ),
+          _weatherItem(
+            Icons.local_fire_department,
+            '${w.trackTemperature?.toStringAsFixed(1) ?? '--'}°C',
+            'TRACK',
+          ),
+          _weatherItem(
+            Icons.water_drop,
+            '${w.humidity?.toStringAsFixed(0) ?? '--'}%',
+            'HUMIDITY',
+          ),
+          _weatherItem(
+            w.isRaining ? Icons.umbrella : Icons.wb_sunny,
+            w.isRaining ? 'RAIN' : 'DRY',
+            'STATUS',
+          ),
+          _weatherItem(
+            Icons.air,
+            '${w.windSpeed?.toStringAsFixed(1) ?? '--'} m/s',
+            'WIND',
+          ),
         ],
       ),
     );
@@ -373,26 +546,45 @@ class RaceWeekendScreen extends ConsumerWidget {
       children: [
         Icon(icon, size: 20, color: AppColors.textSecondary),
         const SizedBox(height: 4),
-        Text(value, style: AppTypography.titleMedium.copyWith(color: AppColors.textPrimary)),
-        Text(label, style: AppTypography.labelSmall.copyWith(fontSize: 9, color: AppColors.textTertiary)),
+        Text(
+          value,
+          style: AppTypography.titleMedium.copyWith(
+            color: AppColors.textPrimary,
+          ),
+        ),
+        Text(
+          label,
+          style: AppTypography.labelSmall.copyWith(
+            fontSize: 9,
+            color: AppColors.textTertiary,
+          ),
+        ),
       ],
     );
   }
 
-  Widget _buildPositionsList(List<PositionModel> positions, List<DriverModel> drivers, SessionModel session) {
+  Widget _buildPositionsList(
+    List<PositionModel> positions,
+    List<DriverModel> drivers,
+    SessionModel session,
+  ) {
     if (positions.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(16),
         child: Text(
           'No position data available.',
-          style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+          style: AppTypography.bodyMedium.copyWith(
+            color: AppColors.textSecondary,
+          ),
         ),
       );
     }
 
     final driverMap = {for (final d in drivers) d.driverNumber: d};
-    final bool showPodium = session.isCompleted && 
-        (session.sessionName.toLowerCase().contains('race') || session.sessionName.toLowerCase().contains('sprint')) &&
+    final bool showPodium =
+        session.isCompleted &&
+        (session.sessionName.toLowerCase().contains('race') ||
+            session.sessionName.toLowerCase().contains('sprint')) &&
         positions.length >= 3;
 
     return Padding(
@@ -405,7 +597,9 @@ class RaceWeekendScreen extends ConsumerWidget {
                 final top3 = positions.take(3).toList();
                 final podiumDrivers = top3.map((p) {
                   final driver = driverMap[p.driverNumber];
-                  final teamColor = _parseColor(driver?.teamColour) ?? AppColors.textSecondary;
+                  final teamColor =
+                      _parseColor(driver?.teamColour) ??
+                      AppColors.textSecondary;
                   return PodiumDriver(
                     firstName: driver?.firstName ?? '',
                     lastName: driver?.lastName ?? '',
@@ -427,10 +621,10 @@ class RaceWeekendScreen extends ConsumerWidget {
             final posColor = p.position == 1
                 ? AppColors.racingGold
                 : p.position == 2
-                    ? AppColors.racingSilver
-                    : p.position == 3
-                        ? AppColors.racingBronze
-                        : AppColors.textSecondary;
+                ? AppColors.racingSilver
+                : p.position == 3
+                ? AppColors.racingBronze
+                : AppColors.textSecondary;
 
             return Container(
               margin: const EdgeInsets.only(bottom: 6),
@@ -438,46 +632,60 @@ class RaceWeekendScreen extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: AppColors.backgroundCard,
                 borderRadius: BorderRadius.circular(8),
-                border: Border(left: BorderSide(color: teamColor ?? AppColors.divider, width: 3)),
+                border: Border(
+                  left: BorderSide(
+                    color: teamColor ?? AppColors.divider,
+                    width: 3,
+                  ),
+                ),
               ),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 28,
-                  child: Text(
-                    'P${p.position}',
-                    style: AppTypography.titleMedium.copyWith(color: posColor, fontWeight: FontWeight.bold),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 28,
+                    child: Text(
+                      'P${p.position}',
+                      style: AppTypography.titleMedium.copyWith(
+                        color: posColor,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Container(
-                  width: 28,
-                  height: 28,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: teamColor?.withValues(alpha: 0.2) ?? AppColors.divider,
-                    shape: BoxShape.circle,
+                  const SizedBox(width: 10),
+                  Container(
+                    width: 28,
+                    height: 28,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color:
+                          teamColor?.withValues(alpha: 0.2) ??
+                          AppColors.divider,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '${p.driverNumber}',
+                      style: AppTypography.labelSmall.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
-                  child: Text(
-                    '${p.driverNumber}',
-                    style: AppTypography.labelSmall.copyWith(fontWeight: FontWeight.bold),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      driver?.nameAcronym ?? '#${p.driverNumber}',
+                      style: AppTypography.titleMedium,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    driver?.nameAcronym ?? '#${p.driverNumber}',
-                    style: AppTypography.titleMedium,
+                  Text(
+                    driver?.teamName ?? '',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
-                Text(
-                  driver?.teamName ?? '',
-                  style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
-                ),
-              ],
-            ),
-          );
-        }),
+                ],
+              ),
+            );
+          }),
         ],
       ),
     );
@@ -487,7 +695,12 @@ class RaceWeekendScreen extends ConsumerWidget {
     if (msgs.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(16),
-        child: Text('No race control messages.', style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary)),
+        child: Text(
+          'No race control messages.',
+          style: AppTypography.bodyMedium.copyWith(
+            color: AppColors.textSecondary,
+          ),
+        ),
       );
     }
 
@@ -496,7 +709,9 @@ class RaceWeekendScreen extends ConsumerWidget {
       child: Column(
         children: msgs.take(10).map((m) {
           final flagColor = _flagColor(m.flag);
-          final timeStr = m.date != null ? '${formatDateTimeInZone(m.date!, timezone, 'HH:mm:ss')} ${timezone.displayName}' : '';
+          final timeStr = m.date != null
+              ? '${formatDateTimeInZone(m.date!, timezone, 'HH:mm:ss')} ${timezone.displayName}'
+              : '';
           return Container(
             margin: const EdgeInsets.only(bottom: 6),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -511,23 +726,46 @@ class RaceWeekendScreen extends ConsumerWidget {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       color: flagColor.withValues(alpha: 0.2),
                       child: Text(
                         m.flag.isNotEmpty ? m.flag : m.category.toUpperCase(),
-                        style: AppTypography.labelSmall.copyWith(color: flagColor, fontSize: 10),
+                        style: AppTypography.labelSmall.copyWith(
+                          color: flagColor,
+                          fontSize: 10,
+                        ),
                       ),
                     ),
                     if (m.lapNumber != null) ...[
                       const SizedBox(width: 8),
-                      Text('LAP ${m.lapNumber}', style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary, fontSize: 10)),
+                      Text(
+                        'LAP ${m.lapNumber}',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.textTertiary,
+                          fontSize: 10,
+                        ),
+                      ),
                     ],
                     const Spacer(),
-                    Text(timeStr, style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary, fontSize: 10)),
+                    Text(
+                      timeStr,
+                      style: AppTypography.labelSmall.copyWith(
+                        color: AppColors.textTertiary,
+                        fontSize: 10,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(m.message, style: AppTypography.bodySmall.copyWith(color: AppColors.textPrimary)),
+                Text(
+                  m.message,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
+                ),
               ],
             ),
           );
@@ -540,7 +778,12 @@ class RaceWeekendScreen extends ConsumerWidget {
     if (stints.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(16),
-        child: Text('No tyre stint data available.', style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary)),
+        child: Text(
+          'No tyre stint data available.',
+          style: AppTypography.bodyMedium.copyWith(
+            color: AppColors.textSecondary,
+          ),
+        ),
       );
     }
 
@@ -556,7 +799,8 @@ class RaceWeekendScreen extends ConsumerWidget {
       child: Column(
         children: byDriver.entries.take(10).map((entry) {
           final driver = driverMap[entry.key];
-          final driverStints = entry.value..sort((a, b) => a.stintNumber.compareTo(b.stintNumber));
+          final driverStints = entry.value
+            ..sort((a, b) => a.stintNumber.compareTo(b.stintNumber));
           return Container(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(12),
@@ -589,7 +833,11 @@ class RaceWeekendScreen extends ConsumerWidget {
                         alignment: Alignment.center,
                         child: Text(
                           s.compound.substring(0, 1),
-                          style: AppTypography.labelSmall.copyWith(color: compColor, fontWeight: FontWeight.bold, fontSize: 10),
+                          style: AppTypography.labelSmall.copyWith(
+                            color: compColor,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 10,
+                          ),
                         ),
                       ),
                     );
@@ -597,14 +845,21 @@ class RaceWeekendScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Row(
-                  children: driverStints.map((s) => Expanded(
-                    flex: (s.lapsOnTyre > 0 ? s.lapsOnTyre : 1),
-                    child: Text(
-                      '${s.lapsOnTyre}L',
-                      style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary, fontSize: 9),
-                      textAlign: TextAlign.center,
-                    ),
-                  )).toList(),
+                  children: driverStints
+                      .map(
+                        (s) => Expanded(
+                          flex: (s.lapsOnTyre > 0 ? s.lapsOnTyre : 1),
+                          child: Text(
+                            '${s.lapsOnTyre}L',
+                            style: AppTypography.labelSmall.copyWith(
+                              color: AppColors.textTertiary,
+                              fontSize: 9,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      )
+                      .toList(),
                 ),
               ],
             ),
@@ -618,7 +873,12 @@ class RaceWeekendScreen extends ConsumerWidget {
     if (pits.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(16),
-        child: Text('No pit stop data available.', style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary)),
+        child: Text(
+          'No pit stop data available.',
+          style: AppTypography.bodyMedium.copyWith(
+            color: AppColors.textSecondary,
+          ),
+        ),
       );
     }
 
@@ -633,16 +893,46 @@ class RaceWeekendScreen extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 6),
             child: Row(
               children: [
-                SizedBox(width: 60, child: Text('DRIVER', style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary))),
-                SizedBox(width: 50, child: Text('LAP', style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary))),
-                Expanded(child: Text('DURATION', style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary))),
-                Text('TIME (IST)', style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary)),
+                SizedBox(
+                  width: 60,
+                  child: Text(
+                    'DRIVER',
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: 50,
+                  child: Text(
+                    'LAP',
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    'DURATION',
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
+                ),
+                Text(
+                  'TIME (IST)',
+                  style: AppTypography.labelSmall.copyWith(
+                    color: AppColors.textTertiary,
+                  ),
+                ),
               ],
             ),
           ),
           ...pits.map((p) {
             final driver = driverMap[p.driverNumber];
-            final timeStr = p.date != null ? DateFormat('HH:mm:ss').format(p.date!) : '—';
+            final timeStr = p.date != null
+                ? DateFormat('HH:mm:ss').format(p.date!)
+                : '—';
             return Container(
               margin: const EdgeInsets.only(bottom: 6),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -657,20 +947,34 @@ class RaceWeekendScreen extends ConsumerWidget {
                     width: 60,
                     child: Text(
                       driver?.nameAcronym ?? '#${p.driverNumber}',
-                      style: AppTypography.titleMedium.copyWith(color: AppColors.textPrimary),
+                      style: AppTypography.titleMedium.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
                   SizedBox(
                     width: 50,
-                    child: Text('L${p.lapNumber}', style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary)),
+                    child: Text(
+                      'L${p.lapNumber}',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                   ),
                   Expanded(
                     child: Text(
                       p.formattedDuration,
-                      style: AppTypography.titleMedium.copyWith(color: AppColors.racingGold),
+                      style: AppTypography.titleMedium.copyWith(
+                        color: AppColors.racingGold,
+                      ),
                     ),
                   ),
-                  Text(timeStr, style: AppTypography.bodySmall.copyWith(color: AppColors.textTertiary)),
+                  Text(
+                    timeStr,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
                 ],
               ),
             );
@@ -691,26 +995,41 @@ class RaceWeekendScreen extends ConsumerWidget {
 
   Color _flagColor(String flag) {
     switch (flag.toUpperCase()) {
-      case 'GREEN': return const Color(0xFF27C93F);
-      case 'YELLOW': return AppColors.racingGold;
-      case 'RED': return AppColors.f1Red;
-      case 'CHEQUERED': return AppColors.textPrimary;
-      case 'SC': return AppColors.safetyCarYellow;
-      case 'VSC': return AppColors.racingGold;
-      case 'BLUE': return Colors.blue;
-      case 'BLACK AND WHITE': return AppColors.textSecondary;
-      default: return AppColors.textSecondary;
+      case 'GREEN':
+        return const Color(0xFF27C93F);
+      case 'YELLOW':
+        return AppColors.racingGold;
+      case 'RED':
+        return AppColors.f1Red;
+      case 'CHEQUERED':
+        return AppColors.textPrimary;
+      case 'SC':
+        return AppColors.safetyCarYellow;
+      case 'VSC':
+        return AppColors.racingGold;
+      case 'BLUE':
+        return Colors.blue;
+      case 'BLACK AND WHITE':
+        return AppColors.textSecondary;
+      default:
+        return AppColors.textSecondary;
     }
   }
 
   Color _compoundColor(String compound) {
     switch (compound.toUpperCase()) {
-      case 'SOFT': return const Color(0xFFE8002D);
-      case 'MEDIUM': return const Color(0xFFFFC906);
-      case 'HARD': return const Color(0xFFFFFFFF);
-      case 'INTERMEDIATE': return const Color(0xFF39B54A);
-      case 'WET': return const Color(0xFF0067FF);
-      default: return AppColors.textSecondary;
+      case 'SOFT':
+        return const Color(0xFFE8002D);
+      case 'MEDIUM':
+        return const Color(0xFFFFC906);
+      case 'HARD':
+        return const Color(0xFFFFFFFF);
+      case 'INTERMEDIATE':
+        return const Color(0xFF39B54A);
+      case 'WET':
+        return const Color(0xFF0067FF);
+      default:
+        return AppColors.textSecondary;
     }
   }
 }
@@ -719,10 +1038,12 @@ class PitwallCountdownBanner extends ConsumerStatefulWidget {
   const PitwallCountdownBanner({super.key});
 
   @override
-  ConsumerState<PitwallCountdownBanner> createState() => _PitwallCountdownBannerState();
+  ConsumerState<PitwallCountdownBanner> createState() =>
+      _PitwallCountdownBannerState();
 }
 
-class _PitwallCountdownBannerState extends ConsumerState<PitwallCountdownBanner> {
+class _PitwallCountdownBannerState
+    extends ConsumerState<PitwallCountdownBanner> {
   late Timer _timer;
   DateTime _now = getAppNow();
 
@@ -765,7 +1086,8 @@ class _PitwallCountdownBannerState extends ConsumerState<PitwallCountdownBanner>
             ? '${formatDateTimeInZone(session.dateStart!, timezone, 'EEE d MMM · HH:mm')} ${timezone.displayName}'
             : '—';
 
-        final meetingName = nextMeetingAsync.asData?.value?.meetingName ?? session.countryName;
+        final meetingName =
+            nextMeetingAsync.asData?.value?.meetingName ?? session.countryName;
 
         return Container(
           margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -775,13 +1097,16 @@ class _PitwallCountdownBannerState extends ConsumerState<PitwallCountdownBanner>
               colors: [Color(0xFF250808), Color(0xFF140808), Color(0xFF0F0F0F)],
             ),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.f1Red.withOpacity(0.6), width: 1.5),
+            border: Border.all(
+              color: AppColors.f1Red.withOpacity(0.6),
+              width: 1.5,
+            ),
             boxShadow: [
               BoxShadow(
                 color: AppColors.f1Red.withOpacity(0.2),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
-              )
+              ),
             ],
           ),
           child: Column(
@@ -790,18 +1115,27 @@ class _PitwallCountdownBannerState extends ConsumerState<PitwallCountdownBanner>
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.f1Red,
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: Text('NEXT LIVE ACTION', style: AppTypography.liveLabel),
+                    child: Text(
+                      'NEXT LIVE ACTION',
+                      style: AppTypography.liveLabel,
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       session.sessionName.toUpperCase(),
-                      style: AppTypography.titleMedium.copyWith(color: Colors.white, fontSize: 13),
+                      style: AppTypography.titleMedium.copyWith(
+                        color: Colors.white,
+                        fontSize: 13,
+                      ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -835,7 +1169,11 @@ class _PitwallCountdownBannerState extends ConsumerState<PitwallCountdownBanner>
                     Expanded(
                       child: Text(
                         '⚡ LIVE TELEMETRY ALERT: Real-time positions, telemetry & timing will stream live on this page starting $raceDateStr ($meetingName)!',
-                        style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary, fontSize: 11, height: 1.3),
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                          fontSize: 11,
+                          height: 1.3,
+                        ),
                       ),
                     ),
                   ],
@@ -853,7 +1191,10 @@ class _PitwallCountdownBannerState extends ConsumerState<PitwallCountdownBanner>
   Widget _countdownUnit(String value, String label) {
     return Column(
       children: [
-        Text(value, style: AppTypography.countdownNumber.copyWith(fontSize: 20)),
+        Text(
+          value,
+          style: AppTypography.countdownNumber.copyWith(fontSize: 20),
+        ),
         const SizedBox(height: 2),
         Text(label, style: AppTypography.labelSmall.copyWith(fontSize: 9)),
       ],
@@ -863,7 +1204,14 @@ class _PitwallCountdownBannerState extends ConsumerState<PitwallCountdownBanner>
   Widget _countdownSeparator() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: Text(':', style: AppTypography.countdownNumber.copyWith(color: AppColors.f1Red, fontSize: 20, height: 1.1)),
+      child: Text(
+        ':',
+        style: AppTypography.countdownNumber.copyWith(
+          color: AppColors.f1Red,
+          fontSize: 20,
+          height: 1.1,
+        ),
+      ),
     );
   }
 }
