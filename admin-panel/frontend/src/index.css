@@ -164,11 +164,8 @@
 
   /* ── Page header ── */
   .page-header {
-    @apply flex flex-col justify-between gap-4 mb-6;
-
-    @screen sm {
-      @apply flex-row items-center mb-8;
-    }
+    /* stylelint-disable-next-line */
+    @apply flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8;
   }
 
   .page-title {
