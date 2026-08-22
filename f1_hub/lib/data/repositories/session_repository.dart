@@ -33,13 +33,46 @@ class SessionRepository {
     return sessions;
   }
 
-  /// Fetch the latest session.
-  Future<SessionModel?> getLatestSession() async {
-    final raw = await _service.getSessions(
-      queryParameters: {'session_key': 'latest'},
-    );
-    if (raw.isEmpty) return null;
-    return SessionModel.fromJson(raw.first as Map<String, dynamic>);
+  /// Fetch the most relevant session to display in the Pitwall:
+  ///  1. A currently LIVE session (any type)
+  ///  2. The next UPCOMING session in the current year
+  ///  3. The most recently COMPLETED session in the current year
+  Future<SessionModel?> getRelevantSession() async {
+    final allSessions = await getSessionsByYear();
+    if (allSessions.isEmpty) return null;
+    final now = getAppNow();
+
+    // 1. Is anything live right now?
+    final live = allSessions.where((s) => s.isLive).toList();
+    if (live.isNotEmpty) {
+      // Prefer Race > Sprint > Qualifying > Practice if multiple are somehow live
+      for (final type in ['Race', 'Sprint', 'Qualifying', 'Practice']) {
+        final match = live.where((s) => s.sessionName.contains(type)).toList();
+        if (match.isNotEmpty) return match.last;
+      }
+      return live.last;
+    }
+
+    // 2. Most recently completed session (users prefer seeing latest data over a blank upcoming screen)
+    final completed = allSessions
+        .where((s) => s.isCompleted)
+        .toList();
+    if (completed.isNotEmpty) {
+      completed.sort((a, b) => (b.dateEnd ?? b.dateStart ?? DateTime(0))
+          .compareTo(a.dateEnd ?? a.dateStart ?? DateTime(0)));
+      return completed.first;
+    }
+
+    // 3. Next upcoming session (fallback if no sessions are completed yet)
+    final upcoming = allSessions
+        .where((s) => s.dateStart != null && s.dateStart!.isAfter(now))
+        .toList();
+    if (upcoming.isNotEmpty) {
+      upcoming.sort((a, b) => a.dateStart!.compareTo(b.dateStart!));
+      return upcoming.first;
+    }
+
+    return allSessions.last;
   }
 
   /// Find the next upcoming race session from a list of all sessions.
@@ -49,11 +82,11 @@ class SessionRepository {
     // Find the first Race session that hasn't ended yet
     final upcoming = allSessions.where((s) =>
       s.sessionName == 'Race' &&
-      s.dateStart != null &&
-      s.dateStart!.isAfter(now)
+      (s.dateEnd ?? s.dateStart) != null &&
+      (s.dateEnd ?? s.dateStart)!.isAfter(now)
     ).toList();
     if (upcoming.isEmpty) return null;
-    upcoming.sort((a, b) => a.dateStart!.compareTo(b.dateStart!));
+    upcoming.sort((a, b) => (a.dateStart ?? DateTime(0)).compareTo(b.dateStart ?? DateTime(0)));
     return upcoming.first;
   }
 }

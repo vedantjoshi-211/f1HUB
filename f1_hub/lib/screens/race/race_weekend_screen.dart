@@ -34,6 +34,10 @@ class RaceWeekendScreen extends ConsumerWidget {
             if (session == null) {
               return _buildNoSession();
             }
+            // If the session hasn't started yet, show an upcoming screen
+            if (session.isUpcoming) {
+              return _buildUpcomingSession(ref, session);
+            }
             return _buildSessionContent(ref, session);
           },
           loading: () => const Center(
@@ -80,6 +84,134 @@ class RaceWeekendScreen extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildUpcomingSession(WidgetRef ref, SessionModel session) {
+    final timezone = ref.watch(timezoneProvider);
+    final sessionsAsync = ref.watch(sessionsForMeetingProvider(session.meetingKey));
+    final dateStr = session.dateStart != null
+        ? formatDateTimeInZone(session.dateStart!, timezone, 'EEE d MMM · HH:mm')
+        : '—';
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        // Next session card
+        Container(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF1A0000), Color(0xFF100808), Color(0xFF0D0D0D)],
+            ),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.divider),
+          ),
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(border: Border.all(color: AppColors.f1Red.withValues(alpha: 0.6))),
+                child: Text(
+                  'NEXT UP',
+                  style: AppTypography.liveLabel.copyWith(color: AppColors.f1Red),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                session.sessionName.toUpperCase(),
+                style: AppTypography.displayMedium.copyWith(fontSize: 28),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${session.location} · ${session.countryName}',
+                style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  const Icon(Icons.schedule, size: 14, color: AppColors.textTertiary),
+                  const SizedBox(width: 6),
+                  Text(
+                    '$dateStr ${timezone.displayName}',
+                    style: AppTypography.bodySmall,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Live timing data will appear automatically when the session begins.',
+                style: AppTypography.bodySmall.copyWith(color: AppColors.textTertiary),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        // Session schedule for this weekend
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(
+            children: [
+              Container(width: 3, height: 16, color: AppColors.f1Red),
+              const SizedBox(width: 10),
+              Text(
+                'WEEKEND SCHEDULE',
+                style: AppTypography.labelMedium.copyWith(
+                  letterSpacing: 2.0,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        sessionsAsync.when(
+          data: (sessions) => Column(
+            children: sessions.map((s) {
+              final isNext = s.sessionKey == session.sessionKey;
+              final sDateStr = s.dateStart != null
+                  ? formatDateTimeInZone(s.dateStart!, timezone, 'EEE d MMM · HH:mm')
+                  : '—';
+              return Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: isNext
+                      ? AppColors.f1Red.withValues(alpha: 0.1)
+                      : AppColors.backgroundCard,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: isNext ? AppColors.f1Red.withValues(alpha: 0.4) : AppColors.divider,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        s.sessionName,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: isNext ? AppColors.textPrimary : AppColors.textSecondary,
+                          fontWeight: isNext ? FontWeight.bold : FontWeight.normal,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '$sDateStr ${timezone.displayName}',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: isNext ? AppColors.f1Red : AppColors.textTertiary,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+          loading: () => const Center(child: CircularProgressIndicator(color: AppColors.f1Red)),
+          error: (_, __) => const SizedBox(),
         ),
       ],
     );
@@ -141,8 +273,7 @@ class RaceWeekendScreen extends ConsumerWidget {
       },
       child: CustomScrollView(
         slivers: [
-          // Mini Countdown Banner
-          const SliverToBoxAdapter(child: PitwallCountdownBanner()),
+          // Mini Countdown Banner removed as requested
 
           // Header
           SliverToBoxAdapter(

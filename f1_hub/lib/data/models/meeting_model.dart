@@ -11,6 +11,7 @@ class MeetingModel {
   final String countryCode;
   final String circuitShortName;
   final DateTime? dateStart; // UTC
+  final DateTime? dateEnd; // UTC
   final int year;
 
   MeetingModel({
@@ -22,6 +23,7 @@ class MeetingModel {
     required this.countryCode,
     required this.circuitShortName,
     this.dateStart,
+    this.dateEnd,
     required this.year,
   });
 
@@ -35,6 +37,7 @@ class MeetingModel {
       countryCode: json['country_code'] as String? ?? '',
       circuitShortName: json['circuit_short_name'] as String? ?? '',
       dateStart: parseToUtc(json['date_start'] as String?),
+      dateEnd: parseToUtc(json['date_end'] as String?),
       year: json['year'] as int? ?? getAppNow().year,
     );
   }

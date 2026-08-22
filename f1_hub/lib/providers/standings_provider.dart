@@ -1,11 +1,18 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/repositories/standings_repository.dart';
 import '../data/models/driver_standing_model.dart';
 import '../data/models/constructor_standing_model.dart';
 import '../core/utils/time_utils.dart';
 
-/// Provider for current year's driver standings
+/// Provider for current year's driver standings (auto-refreshes every 5 mins)
 final driverStandingsProvider = FutureProvider<List<DriverStandingModel>>((ref) async {
+  // Auto-refresh every 5 minutes to ensure live data is fetched automatically
+  final timer = Timer(const Duration(minutes: 5), () {
+    ref.invalidateSelf();
+  });
+  ref.onDispose(timer.cancel);
+
   final repo = ref.watch(standingsRepositoryProvider);
   final year = getAppNow().year;
   
@@ -22,8 +29,14 @@ final driverStandingsProvider = FutureProvider<List<DriverStandingModel>>((ref) 
   }
 });
 
-/// Provider for current year's constructor standings
+/// Provider for current year's constructor standings (auto-refreshes every 5 mins)
 final constructorStandingsProvider = FutureProvider<List<ConstructorStandingModel>>((ref) async {
+  // Auto-refresh every 5 minutes
+  final timer = Timer(const Duration(minutes: 5), () {
+    ref.invalidateSelf();
+  });
+  ref.onDispose(timer.cancel);
+
   final repo = ref.watch(standingsRepositoryProvider);
   final year = getAppNow().year;
   

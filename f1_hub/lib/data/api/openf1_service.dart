@@ -88,14 +88,50 @@ class OpenF1Service {
         queryParameters: queryParameters,
       );
       if (response.data is List) {
-        return response.data as List<dynamic>;
+        final data = response.data as List<dynamic>;
+        
+        // HIGH AVAILABILITY FALLBACK: 
+        // If the custom backend ingestor hasn't processed the data yet (returns empty),
+        // fallback directly to the official OpenF1 API so the user always sees data.
+        if (data.isEmpty) {
+          final fallbackData = await _tryFallback(endpoint, queryParameters);
+          if (fallbackData != null && fallbackData.isNotEmpty) {
+            return fallbackData;
+          }
+        }
+        
+        return data;
       }
       throw Exception('Unexpected API response format for $endpoint');
-    } on DioException catch (e) {
-      throw _handleError(e, endpoint);
     } catch (e) {
+      // HIGH AVAILABILITY FALLBACK:
+      // If the custom backend is completely down (500, timeout, connection refused),
+      // fallback to the official API.
+      final fallbackData = await _tryFallback(endpoint, queryParameters);
+      if (fallbackData != null) {
+        return fallbackData;
+      }
+      
+      if (e is DioException) {
+        throw _handleError(e, endpoint);
+      }
       throw Exception('[$endpoint] Unexpected error: $e');
     }
+  }
+
+  Future<List<dynamic>?> _tryFallback(String endpoint, Map<String, dynamic>? queryParameters) async {
+    try {
+      final fallbackResponse = await _dio.get(
+        'https://api.openf1.org/v1/$endpoint',
+        queryParameters: queryParameters,
+      );
+      if (fallbackResponse.data is List) {
+        return fallbackResponse.data as List<dynamic>;
+      }
+    } catch (_) {
+      // Ignore fallback errors
+    }
+    return null;
   }
 
   Exception _handleError(DioException error, String endpoint) {

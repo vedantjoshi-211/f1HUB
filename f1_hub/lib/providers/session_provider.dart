@@ -3,10 +3,10 @@ import '../data/models/session_model.dart';
 import '../data/repositories/session_repository.dart';
 import '../core/utils/time_utils.dart';
 
-/// Latest session info from the API
+/// Most relevant session to display (live > next upcoming > latest completed)
 final latestSessionProvider = FutureProvider<SessionModel?>((ref) async {
   final repo = ref.watch(sessionRepositoryProvider);
-  return repo.getLatestSession();
+  return repo.getRelevantSession();
 });
 
 /// Next Race session (for countdown calculation)

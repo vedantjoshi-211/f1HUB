@@ -17,8 +17,24 @@ class ScheduleScreen extends ConsumerStatefulWidget {
 }
 
 class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
+  final GlobalKey _nextRaceKey = GlobalKey();
+  bool _hasScrolled = false;
+
+  void _scrollToNextRace() {
+    if (_hasScrolled || _nextRaceKey.currentContext == null) return;
+    _hasScrolled = true;
+    Scrollable.ensureVisible(
+      _nextRaceKey.currentContext!,
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeInOut,
+      alignment: 0.1, // Leave a little margin at top
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToNextRace());
+
     final meetingsAsync = ref.watch(meetingsProvider);
     final nextMeetingAsync = ref.watch(nextMeetingProvider);
     final allSessionsAsync = ref.watch(allSessionsProvider);
@@ -124,34 +140,42 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
     MeetingModel? nextMeeting,
     AppTimezone timezone,
   ) {
-    return ListView.builder(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-      itemCount: meetings.length,
-      itemBuilder: (context, index) {
-        final m = meetings[index];
-        final isNext = nextMeeting?.meetingKey == m.meetingKey;
-        final now = getAppNow();
-        final isCompleted = m.dateStart != null && m.dateStart!.isBefore(now);
+      child: Column(
+        children: List.generate(meetings.length, (index) {
+          final m = meetings[index];
+          final isNext = nextMeeting?.meetingKey == m.meetingKey;
+          final now = getAppNow();
+          final isCompleted = m.dateEnd != null 
+              ? m.dateEnd!.isBefore(now)
+              : (m.dateStart != null && m.dateStart!.isBefore(now));
 
-        // Sessions for this meeting
-        final meetingSessions = allSessions
-            .where((s) => s.meetingKey == m.meetingKey)
-            .toList()
-          ..sort((a, b) =>
-              (a.dateStart ?? DateTime(0)).compareTo(b.dateStart ?? DateTime(0)));
+          // Sessions for this meeting
+          final meetingSessions = allSessions
+              .where((s) => s.meetingKey == m.meetingKey)
+              .toList()
+            ..sort((a, b) =>
+                (a.dateStart ?? DateTime(0)).compareTo(b.dateStart ?? DateTime(0)));
 
-        final hasSprint = meetingSessions.any((s) => s.sessionName.toLowerCase().contains('sprint'));
+          final hasSprint = meetingSessions.any((s) => s.sessionName.toLowerCase().contains('sprint'));
 
-        return _buildTimelineItem(
-          meeting: m,
-          round: index + 1,
-          isCompleted: isCompleted,
-          isNext: isNext,
-          hasSprint: hasSprint,
-          sessions: meetingSessions,
-          timezone: timezone,
-        );
-      },
+          final item = _buildTimelineItem(
+            meeting: m,
+            round: index + 1,
+            isCompleted: isCompleted,
+            isNext: isNext,
+            hasSprint: hasSprint,
+            sessions: meetingSessions,
+            timezone: timezone,
+          );
+
+          if (isNext) {
+            return Container(key: _nextRaceKey, child: item);
+          }
+          return item;
+        }),
+      ),
     );
   }
 
