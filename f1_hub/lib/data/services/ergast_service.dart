@@ -5,7 +5,7 @@ class ErgastService {
   final Dio _dio;
   
   // Using the Jolpi F1 API which is an up-to-date mirror of the Ergast API
-  final String _baseUrl = 'http://api.jolpi.ca/ergast/f1';
+  final String _baseUrl = 'https://api.jolpi.ca/ergast/f1';
 
   ErgastService() : _dio = Dio() {
     _dio.options.baseUrl = _baseUrl;

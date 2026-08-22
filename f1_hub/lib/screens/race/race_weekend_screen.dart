@@ -122,151 +122,178 @@ class RaceWeekendScreen extends ConsumerWidget {
     final driversAsync = ref.watch(latestDriversProvider);
     final timezone = ref.watch(timezoneProvider);
 
-    return CustomScrollView(
-      slivers: [
-        // Mini Countdown Banner
-        const SliverToBoxAdapter(child: PitwallCountdownBanner()),
+    // Use stale driver data while a new poll is loading to prevent flickering
+    // back to showing raw driver numbers (#16) between refreshes.
+    final drivers = driversAsync.asData?.value ?? [];
 
-        // Header
-        SliverToBoxAdapter(
-          child: _buildHeroHeader(
-            session,
-            weatherAsync.when(
-              data: (w) => w,
-              loading: () => null,
-              error: (_, __) => null,
-            ),
-            timezone,
-          ),
-        ),
+    return RefreshIndicator(
+      color: AppColors.f1Red,
+      backgroundColor: AppColors.backgroundCard,
+      onRefresh: () async {
+        ref.invalidate(livePositionsProvider(sessionKey));
+        ref.invalidate(sessionWeatherProvider(sessionKey));
+        ref.invalidate(raceControlProvider(sessionKey));
+        ref.invalidate(stintsProvider(sessionKey));
+        ref.invalidate(pitsProvider(sessionKey));
+        ref.invalidate(latestDriversProvider);
+        // Give providers a moment to start reloading
+        await Future.delayed(const Duration(milliseconds: 500));
+      },
+      child: CustomScrollView(
+        slivers: [
+          // Mini Countdown Banner
+          const SliverToBoxAdapter(child: PitwallCountdownBanner()),
 
-        // 1. Live Positions
-        _buildSectionHeader(
-          session.isCompleted ? 'FINAL CLASSIFICATION' : 'LIVE POSITIONS',
-        ),
-        SliverToBoxAdapter(
-          child: positionsAsync.when(
-            data: (positions) => _buildPositionsList(
-              positions,
-              driversAsync.when(
-                data: (d) => d,
-                loading: () => [],
-                error: (_, __) => [],
-              ),
+          // Header
+          SliverToBoxAdapter(
+            child: _buildHeroHeader(
               session,
-            ),
-            loading: () => const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: CircularProgressIndicator(color: AppColors.f1Red),
-              ),
-            ),
-            error: (e, _) => Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                'Error: $e',
-                style: const TextStyle(color: AppColors.textSecondary),
-              ),
+              weatherAsync.asData?.value,
+              timezone,
             ),
           ),
-        ),
 
-        // 2. Track Conditions (Weather)
-        _buildSectionHeader('TRACK CONDITIONS'),
-        SliverToBoxAdapter(
-          child: weatherAsync.when(
-            data: (w) => w != null
-                ? _buildWeatherCard(w)
-                : Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text(
-                      'No weather data.',
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
+          // 1. Live Positions
+          _buildSectionHeader(
+            session.isCompleted ? 'FINAL CLASSIFICATION' : 'LIVE POSITIONS',
+          ),
+          SliverToBoxAdapter(
+            child: positionsAsync.when(
+              data: (positions) => _buildPositionsList(positions, drivers, session),
+              loading: () => positionsAsync.asData?.value != null
+                  ? _buildPositionsList(positionsAsync.asData!.value, drivers, session)
+                  : const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: CircularProgressIndicator(color: AppColors.f1Red),
                       ),
                     ),
-                  ),
-            loading: () => const SizedBox(),
-            error: (_, __) => const SizedBox(),
-          ),
-        ),
-
-        // 3. Tyre Strategy
-        _buildSectionHeader('TYRE STRATEGY'),
-        SliverToBoxAdapter(
-          child: stintsAsync.when(
-            data: (stints) => _buildTyreStints(
-              stints,
-              driversAsync.when(
-                data: (d) => d,
-                loading: () => [],
-                error: (_, __) => [],
-              ),
-            ),
-            loading: () => const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: CircularProgressIndicator(color: AppColors.f1Red),
-              ),
-            ),
-            error: (e, _) => Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text('No data', style: AppTypography.bodySmall),
+              error: (_, __) => positionsAsync.asData?.value != null
+                  ? _buildPositionsList(positionsAsync.asData!.value, drivers, session)
+                  : Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        'Position data unavailable. Will retry automatically.',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
             ),
           ),
-        ),
 
-        // 4. Race Control
-        _buildSectionHeader('RACE CONTROL'),
-        SliverToBoxAdapter(
-          child: raceControlAsync.when(
-            data: (msgs) => _buildRaceControl(msgs, timezone),
-            loading: () => const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: CircularProgressIndicator(color: AppColors.f1Red),
-              ),
-            ),
-            error: (e, _) => Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text('No data', style: AppTypography.bodySmall),
+          // 2. Track Conditions (Weather)
+          _buildSectionHeader('TRACK CONDITIONS'),
+          SliverToBoxAdapter(
+            child: weatherAsync.when(
+              data: (w) => w != null
+                  ? _buildWeatherCard(w)
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        'No weather data.',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+              loading: () => weatherAsync.asData?.value != null
+                  ? _buildWeatherCard(weatherAsync.asData!.value!)
+                  : const SizedBox(),
+              error: (_, __) => const SizedBox(),
             ),
           ),
-        ),
 
-        // 5. Other Info (Session Schedule)
-        _buildSectionHeader('SESSION SCHEDULE'),
-        SliverToBoxAdapter(
-          child: _buildSessionSchedule(ref, session, timezone),
-        ),
-
-        // 6. Pit Stops
-        _buildSectionHeader('PIT STOPS'),
-        SliverToBoxAdapter(
-          child: pitsAsync.when(
-            data: (pits) => _buildPitStops(
-              pits,
-              driversAsync.when(
-                data: (d) => d,
-                loading: () => [],
-                error: (_, __) => [],
-              ),
-            ),
-            loading: () => const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: CircularProgressIndicator(color: AppColors.f1Red),
-              ),
-            ),
-            error: (e, _) => Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text('No data', style: AppTypography.bodySmall),
+          // 3. Tyre Strategy
+          _buildSectionHeader('TYRE STRATEGY'),
+          SliverToBoxAdapter(
+            child: stintsAsync.when(
+              data: (stints) => _buildTyreStints(stints, drivers),
+              loading: () => stintsAsync.asData?.value != null
+                  ? _buildTyreStints(stintsAsync.asData!.value, drivers)
+                  : const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: CircularProgressIndicator(color: AppColors.f1Red),
+                      ),
+                    ),
+              error: (_, __) => stintsAsync.asData?.value != null
+                  ? _buildTyreStints(stintsAsync.asData!.value, drivers)
+                  : Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        'Tyre data unavailable. Will retry automatically.',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
             ),
           ),
-        ),
 
-        const SliverToBoxAdapter(child: SizedBox(height: 32)),
-      ],
+          // 4. Race Control
+          _buildSectionHeader('RACE CONTROL'),
+          SliverToBoxAdapter(
+            child: raceControlAsync.when(
+              data: (msgs) => _buildRaceControl(msgs, timezone),
+              loading: () => raceControlAsync.asData?.value != null
+                  ? _buildRaceControl(raceControlAsync.asData!.value, timezone)
+                  : const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: CircularProgressIndicator(color: AppColors.f1Red),
+                      ),
+                    ),
+              error: (_, __) => raceControlAsync.asData?.value != null
+                  ? _buildRaceControl(raceControlAsync.asData!.value, timezone)
+                  : Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        'Race control messages unavailable.',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+
+          // 5. Other Info (Session Schedule)
+          _buildSectionHeader('SESSION SCHEDULE'),
+          SliverToBoxAdapter(
+            child: _buildSessionSchedule(ref, session, timezone),
+          ),
+
+          // 6. Pit Stops
+          _buildSectionHeader('PIT STOPS'),
+          SliverToBoxAdapter(
+            child: pitsAsync.when(
+              data: (pits) => _buildPitStops(pits, drivers),
+              loading: () => pitsAsync.asData?.value != null
+                  ? _buildPitStops(pitsAsync.asData!.value, drivers)
+                  : const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: CircularProgressIndicator(color: AppColors.f1Red),
+                      ),
+                    ),
+              error: (_, __) => pitsAsync.asData?.value != null
+                  ? _buildPitStops(pitsAsync.asData!.value, drivers)
+                  : Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        'Pit stop data unavailable.',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+
+          const SliverToBoxAdapter(child: SizedBox(height: 32)),
+        ],
+      ),
     );
   }
 

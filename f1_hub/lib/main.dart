@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'core/theme/app_theme.dart';
 import 'core/network/api_config.dart';
+import 'core/utils/riverpod_observer.dart';
 import 'firebase_options.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'screens/splash/splash_screen.dart';
@@ -55,7 +56,10 @@ void main() async {
   SystemChrome.setSystemUIOverlayStyle(AppTheme.systemOverlayStyle);
 
   // Mount UI immediately (prevents black screen on startup)
-  runApp(const ProviderScope(child: F1HubApp()));
+  runApp(const ProviderScope(
+    observers: [AppProviderObserver()],
+    child: F1HubApp(),
+  ));
 
   // Initialize FCM notification service in background
   NotificationService.instance.initialize(navigatorKey).catchError((e) {

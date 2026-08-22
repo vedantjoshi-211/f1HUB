@@ -99,11 +99,19 @@ class OpenF1Service {
   }
 
   Exception _handleError(DioException error, String endpoint) {
+    if (error.type == DioExceptionType.connectionTimeout ||
+        error.type == DioExceptionType.receiveTimeout ||
+        error.type == DioExceptionType.sendTimeout) {
+      return Exception('[$endpoint] Connection timed out. Check your network.');
+    }
+    if (error.type == DioExceptionType.connectionError) {
+      return Exception('[$endpoint] No internet connection.');
+    }
     if (error.response != null) {
       return Exception(
-        '[$endpoint] API ${error.response?.statusCode}: ${error.response?.statusMessage}',
+        '[$endpoint] Server error ${error.response?.statusCode}.',
       );
     }
-    return Exception('[$endpoint] Network error: ${error.message}');
+    return Exception('[$endpoint] Network error. Please try again.');
   }
 }

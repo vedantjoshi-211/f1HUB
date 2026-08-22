@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/models/position_model.dart';
 import '../data/models/weather_model.dart';
@@ -6,39 +7,138 @@ import '../data/models/stint_model.dart';
 import '../data/models/pit_model.dart';
 import '../data/models/interval_model.dart';
 import '../data/repositories/live_timing_repository.dart';
+import 'session_provider.dart';
 
-/// Live positions (sorted P1→P20) for a session
+// ---------------------------------------------------------------------------
+// Helper: returns the right polling interval based on session status
+// ---------------------------------------------------------------------------
+Duration _pollInterval(bool isLive) =>
+    isLive ? const Duration(seconds: 5) : const Duration(seconds: 30);
+
+// ---------------------------------------------------------------------------
+// Live Positions — auto-refreshes every 5s when live, 30s otherwise
+// ---------------------------------------------------------------------------
 final livePositionsProvider =
-    FutureProvider.family<List<PositionModel>, int>((ref, sessionKey) async {
-  return ref.watch(liveTimingRepositoryProvider).getLatestPositions(sessionKey);
+    StreamProvider.family<List<PositionModel>, int>((ref, sessionKey) async* {
+  final repo = ref.watch(liveTimingRepositoryProvider);
+  final sessionAsync = ref.watch(latestSessionProvider);
+  final isLive = sessionAsync.when(
+    data: (s) => s?.isLive ?? false,
+    loading: () => false,
+    error: (_, __) => false,
+  );
+
+  while (true) {
+    try {
+      yield await repo.getLatestPositions(sessionKey);
+    } catch (_) {
+      // silently skip on error, will retry next interval
+    }
+    await Future.delayed(_pollInterval(isLive));
+  }
 });
 
-/// Latest weather for a session
+// ---------------------------------------------------------------------------
+// Weather — auto-refreshes every 5s when live, 30s otherwise
+// ---------------------------------------------------------------------------
 final sessionWeatherProvider =
-    FutureProvider.family<WeatherModel?, int>((ref, sessionKey) async {
-  return ref.watch(liveTimingRepositoryProvider).getLatestWeather(sessionKey);
+    StreamProvider.family<WeatherModel?, int>((ref, sessionKey) async* {
+  final repo = ref.watch(liveTimingRepositoryProvider);
+  final sessionAsync = ref.watch(latestSessionProvider);
+  final isLive = sessionAsync.when(
+    data: (s) => s?.isLive ?? false,
+    loading: () => false,
+    error: (_, __) => false,
+  );
+
+  while (true) {
+    try {
+      yield await repo.getLatestWeather(sessionKey);
+    } catch (_) {}
+    await Future.delayed(_pollInterval(isLive));
+  }
 });
 
-/// Race control messages for a session (most recent first)
+// ---------------------------------------------------------------------------
+// Race Control — auto-refreshes every 5s when live, 30s otherwise
+// ---------------------------------------------------------------------------
 final raceControlProvider =
-    FutureProvider.family<List<RaceControlModel>, int>((ref, sessionKey) async {
-  return ref.watch(liveTimingRepositoryProvider).getRaceControl(sessionKey);
+    StreamProvider.family<List<RaceControlModel>, int>((ref, sessionKey) async* {
+  final repo = ref.watch(liveTimingRepositoryProvider);
+  final sessionAsync = ref.watch(latestSessionProvider);
+  final isLive = sessionAsync.when(
+    data: (s) => s?.isLive ?? false,
+    loading: () => false,
+    error: (_, __) => false,
+  );
+
+  while (true) {
+    try {
+      yield await repo.getRaceControl(sessionKey);
+    } catch (_) {}
+    await Future.delayed(_pollInterval(isLive));
+  }
 });
 
-/// All tyre stints for a session
+// ---------------------------------------------------------------------------
+// Tyre Stints — auto-refreshes every 5s when live, 30s otherwise
+// ---------------------------------------------------------------------------
 final stintsProvider =
-    FutureProvider.family<List<StintModel>, int>((ref, sessionKey) async {
-  return ref.watch(liveTimingRepositoryProvider).getStints(sessionKey);
+    StreamProvider.family<List<StintModel>, int>((ref, sessionKey) async* {
+  final repo = ref.watch(liveTimingRepositoryProvider);
+  final sessionAsync = ref.watch(latestSessionProvider);
+  final isLive = sessionAsync.when(
+    data: (s) => s?.isLive ?? false,
+    loading: () => false,
+    error: (_, __) => false,
+  );
+
+  while (true) {
+    try {
+      yield await repo.getStints(sessionKey);
+    } catch (_) {}
+    await Future.delayed(_pollInterval(isLive));
+  }
 });
 
-/// All pit stops for a session
+// ---------------------------------------------------------------------------
+// Pit Stops — auto-refreshes every 5s when live, 30s otherwise
+// ---------------------------------------------------------------------------
 final pitsProvider =
-    FutureProvider.family<List<PitModel>, int>((ref, sessionKey) async {
-  return ref.watch(liveTimingRepositoryProvider).getPits(sessionKey);
+    StreamProvider.family<List<PitModel>, int>((ref, sessionKey) async* {
+  final repo = ref.watch(liveTimingRepositoryProvider);
+  final sessionAsync = ref.watch(latestSessionProvider);
+  final isLive = sessionAsync.when(
+    data: (s) => s?.isLive ?? false,
+    loading: () => false,
+    error: (_, __) => false,
+  );
+
+  while (true) {
+    try {
+      yield await repo.getPits(sessionKey);
+    } catch (_) {}
+    await Future.delayed(_pollInterval(isLive));
+  }
 });
 
-/// Intervals for all drivers in a session
+// ---------------------------------------------------------------------------
+// Intervals — auto-refreshes every 5s when live, 30s otherwise
+// ---------------------------------------------------------------------------
 final intervalsProvider =
-    FutureProvider.family<List<IntervalModel>, int>((ref, sessionKey) async {
-  return ref.watch(liveTimingRepositoryProvider).getIntervals(sessionKey);
+    StreamProvider.family<List<IntervalModel>, int>((ref, sessionKey) async* {
+  final repo = ref.watch(liveTimingRepositoryProvider);
+  final sessionAsync = ref.watch(latestSessionProvider);
+  final isLive = sessionAsync.when(
+    data: (s) => s?.isLive ?? false,
+    loading: () => false,
+    error: (_, __) => false,
+  );
+
+  while (true) {
+    try {
+      yield await repo.getIntervals(sessionKey);
+    } catch (_) {}
+    await Future.delayed(_pollInterval(isLive));
+  }
 });
