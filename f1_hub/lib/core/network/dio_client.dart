@@ -7,7 +7,7 @@ final dioProvider = Provider<Dio>((ref) {
 });
 
 class DioClient {
-  static const String _defaultUrl = 'https://api.openf1.org/v1/';
+  static const String _defaultUrl = 'https://custom-backend-3ml9.onrender.com/';
   static const String baseUrl = String.fromEnvironment('OPENF1_BASE_URL', defaultValue: _defaultUrl);
   static Dio? _instance;
 
