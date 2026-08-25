@@ -37,6 +37,11 @@ class NotificationService {
   static final StreamController<void> _notificationStreamController = StreamController<void>.broadcast();
   static Stream<void> get onNotificationReceived => _notificationStreamController.stream;
 
+  /// Holds a deep-link payload from a notification that launched the app from
+  /// terminated (killed) state. The splash screen reads and clears this after
+  /// authentication to navigate to the correct screen instead of plain HomeScreen.
+  static Map<String, dynamic>? pendingInitialRoute;
+
   static void notifyListeners() {
     _notificationStreamController.add(null);
   }
@@ -100,6 +105,7 @@ class NotificationService {
 
   /// Initialize FCM — called asynchronously after runApp()
   Future<void> initialize(GlobalKey<NavigatorState> navigatorKey) async {
+    _navigatorKey = navigatorKey; // Store immediately for handlePendingPayload
     try {
       FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
@@ -169,11 +175,15 @@ class NotificationService {
 
       registerToken();
 
-      // Handle terminated launch
+      // Handle terminated launch: store the payload as a pending route.
+      // The splash screen will consume it AFTER authentication resolves,
+      // preventing the splash's pushReplacement from wiping the deep-link screen.
       _messaging.getInitialMessage().then((initialMessage) {
         if (initialMessage != null) {
           saveIncomingMessageToLocal(initialMessage);
-          _handleNavigationFromMessage(initialMessage, navigatorKey);
+          // Store for splash to consume — do NOT navigate yet.
+          pendingInitialRoute = initialMessage.data;
+          debugPrint('📌 Stored pending initial route: ${initialMessage.data}');
         }
       }).catchError((e) {
         debugPrint('⚠️ getInitialMessage error: $e');
@@ -297,10 +307,20 @@ class NotificationService {
     }
   }
 
+  /// Called by the splash screen after HomeScreen has mounted, to navigate
+  /// to the deep-link destination from a cold-start notification tap.
+  void handlePendingPayload(Map<String, dynamic> data) {
+    _handleNavigationFromPayload(data, _navigatorKey!);
+  }
+
+  // Store navigator key for handlePendingPayload
+  GlobalKey<NavigatorState>? _navigatorKey;
+
   void _handleNavigationFromMessage(
     RemoteMessage message,
     GlobalKey<NavigatorState> navigatorKey,
   ) {
+    _navigatorKey = navigatorKey;
     _handleNavigationFromPayload(message.data, navigatorKey);
   }
 

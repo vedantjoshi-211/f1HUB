@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/dummy_data.dart';
 import '../../widgets/common/f1_app_bar.dart';
@@ -154,7 +155,14 @@ class NewsDetailScreen extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.share_outlined,
                     color: AppColors.textSecondary),
-                onPressed: () {},
+                onPressed: () {
+                  Share.share(
+                    '${article.title}\n\n'
+                    'Read more on F1 HUB — the ultimate Formula 1 companion app!\n\n'
+                    '📱 Download F1 HUB on Android:\n'
+                    'https://play.google.com/store/apps/details?id=com.vedant.f1hub',
+                  );
+                },
               ),
             ],
             pinned: true,

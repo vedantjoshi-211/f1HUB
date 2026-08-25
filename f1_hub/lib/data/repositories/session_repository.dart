@@ -11,10 +11,16 @@ class SessionRepository {
   final OpenF1Service _service;
   SessionRepository(this._service);
 
-  /// Fetch all sessions for a given year.
   Future<List<SessionModel>> getSessionsByYear({int? year}) async {
     year ??= getAppNow().year;
-    final raw = await _service.getSessions(queryParameters: {'year': year});
+    var raw = await _service.getSessions(queryParameters: {'year': year});
+    
+    int fallbackYear = year;
+    while (raw.isEmpty && fallbackYear > 2023) {
+      fallbackYear--;
+      raw = await _service.getSessions(queryParameters: {'year': fallbackYear});
+    }
+
     return raw
         .map((j) => SessionModel.fromJson(j as Map<String, dynamic>))
         .toList();
@@ -85,7 +91,14 @@ class SessionRepository {
       (s.dateEnd ?? s.dateStart) != null &&
       (s.dateEnd ?? s.dateStart)!.isAfter(now)
     ).toList();
-    if (upcoming.isEmpty) return null;
+    if (upcoming.isEmpty) {
+      final pastRaces = allSessions.where((s) => s.sessionName == 'Race').toList();
+      if (pastRaces.isNotEmpty) {
+        pastRaces.sort((a, b) => (a.dateStart ?? DateTime(0)).compareTo(b.dateStart ?? DateTime(0)));
+        return pastRaces.last;
+      }
+      return null;
+    }
     upcoming.sort((a, b) => (a.dateStart ?? DateTime(0)).compareTo(b.dateStart ?? DateTime(0)));
     return upcoming.first;
   }

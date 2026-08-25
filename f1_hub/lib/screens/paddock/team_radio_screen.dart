@@ -46,11 +46,11 @@ class _TeamRadioScreenState extends State<TeamRadioScreen> with SingleTickerProv
     'WHITE': Colors.white,
   };
   
-  String _selectedDriver = 'HAM';
-  String _selectedTeam = 'FERRARI';
-  String _message = 'BONO, MY TYRES ARE GONE!';
-  String _driverName = 'LEWIS HAMILTON';
-  String _driverSurname = 'HAMILTON';
+  String _selectedDriver = 'VER';
+  String _selectedTeam = 'RED BULL';
+  String _message = 'SIMPLY LOVELY.';
+  String _driverName = 'MAX VERSTAPPEN';
+  String _driverSurname = 'VERSTAPPEN';
 
   bool _isPlaying = false;
   bool _isSharing = false;
@@ -148,6 +148,7 @@ class _TeamRadioScreenState extends State<TeamRadioScreen> with SingleTickerProv
     )..repeat();
     
     _msgController.text = _message;
+    // Note: _message is already initialised as 'SIMPLY LOVELY.' above
     _customTeamNameController.text = _customTeamName;
 
     // Listeners to trigger concurrent updates inside the card as the user types
@@ -326,7 +327,12 @@ class _TeamRadioScreenState extends State<TeamRadioScreen> with SingleTickerProv
           return;
         }
         final file = XFile.fromData(pngBytes, mimeType: 'image/png', name: 'f1_team_radio.png');
-        await Share.shareXFiles([file], text: '📻 Live F1 Team Radio Overlay generated using F1 HUB!');
+        await Share.shareXFiles(
+          [file],
+          text: '📻 Live F1 Team Radio Overlay generated using F1 HUB!\n\n'
+              '📱 Download F1 HUB on Android:\n'
+              'https://play.google.com/store/apps/details?id=com.vedant.f1hub',
+        );
         return;
       }
 
@@ -347,7 +353,12 @@ class _TeamRadioScreenState extends State<TeamRadioScreen> with SingleTickerProv
 
         setState(() => _isCompiling = false);
         final file = XFile.fromData(gifBytes, mimeType: 'image/gif', name: 'f1_team_radio.gif');
-        await Share.shareXFiles([file], text: '📻 Animated F1 Team Radio generated using F1 HUB!');
+        await Share.shareXFiles(
+          [file],
+          text: '📻 Animated F1 Team Radio generated using F1 HUB!\n\n'
+              '📱 Download F1 HUB on Android:\n'
+              'https://play.google.com/store/apps/details?id=com.vedant.f1hub',
+        );
         return;
       }
 
@@ -382,7 +393,12 @@ class _TeamRadioScreenState extends State<TeamRadioScreen> with SingleTickerProv
         setState(() => _isCompiling = false);
 
         final file = XFile.fromData(stickerBytes, mimeType: 'image/png', name: 'f1_sticker_512x512.png');
-        await Share.shareXFiles([file], text: '🏎 F1 Radio Sticker — save to WhatsApp stickers!');
+        await Share.shareXFiles(
+          [file],
+          text: '🏎 F1 Radio Sticker — save to WhatsApp stickers!\n\n'
+              '📱 Download F1 HUB on Android:\n'
+              'https://play.google.com/store/apps/details?id=com.vedant.f1hub',
+        );
         return;
       }
     } catch (e) {

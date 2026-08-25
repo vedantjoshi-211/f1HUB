@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/auth_service.dart';
+import '../../services/notification_service.dart';
 import '../auth/login_screen.dart';
 import '../home/home_screen.dart';
 import '../../services/ad_service.dart';
@@ -154,6 +155,33 @@ class _SplashScreenState extends State<SplashScreen>
     }
 
     if (!mounted) return;
+
+    // ── Consume any pending notification deep-link ──────────────────────────────
+    // If the app was cold-started by a notification tap, NotificationService
+    // stores the payload rather than navigating immediately (which the splash
+    // would override). We read it here AFTER auth, then clear it so it's
+    // consumed exactly once.
+    final pendingData = NotificationService.pendingInitialRoute;
+    if (pendingData != null && destination is HomeScreen) {
+      NotificationService.pendingInitialRoute = null; // consume once
+      debugPrint('📥 Splash consuming pending notification route: $pendingData');
+      Navigator.of(context).pushReplacement(
+        PageRouteBuilder(
+          pageBuilder: (_, __, ___) => const HomeScreen(),
+          transitionDuration: const Duration(milliseconds: 600),
+          transitionsBuilder: (_, animation, __, child) =>
+              FadeTransition(opacity: animation, child: child),
+        ),
+      );
+      // Let HomeScreen mount fully, then navigate to the deep-link destination
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await Future.delayed(const Duration(milliseconds: 350));
+        NotificationService.instance.handlePendingPayload(pendingData);
+      });
+      return;
+    }
+    // ─────────────────────────────────────────────────────────────────────────────
+
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         pageBuilder: (_, __, ___) => destination,

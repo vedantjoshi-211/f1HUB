@@ -1,16 +1,17 @@
-import 'dart:async';
+
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:http/http.dart' as http;
+
 import 'core/theme/app_theme.dart';
-import 'core/network/api_config.dart';
+
 import 'core/utils/riverpod_observer.dart';
 import 'firebase_options.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'screens/splash/splash_screen.dart';
-import 'screens/home/home_screen.dart';
+import 'screens/home/home_screen.dart'; 
 import 'services/notification_service.dart';
 
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -30,20 +31,20 @@ void main() async {
     debugPrint('⚠️ Firebase init error: $e');
   }
 
-  // Initialize AdMob with test device configuration
-  // To get your device's test ID: run the app and look for
-  // "Use RequestConfiguration.Builder().setTestDeviceIds..." in the debug console.
-  // Then replace the placeholder below with your actual device ID.
-  MobileAds.instance.updateRequestConfiguration(
-    RequestConfiguration(
-      testDeviceIds: [
-        '43850B9E5CC34C8828A3F0D7B77B65A2',
-        // Add your physical device's AdMob test device ID here.
-        // Run the app once, check logcat for "Use RequestConfiguration.Builder().setTestDeviceIds"
-        // and copy the ID shown there (e.g. 'ABCDEF1234567890ABCDEF1234567890').
-      ],
-    ),
-  );
+  // Production Error Boundaries
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+    debugPrint('Flutter Error: ${details.exception}');
+    // Optional: FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+  };
+
+  PlatformDispatcher.instance.onError = (error, stack) {
+    debugPrint('Async Error: $error');
+    // Optional: FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    return true;
+  };
+
+  // Initialize AdMob
   MobileAds.instance.initialize();
 
   // Lock to portrait
@@ -66,22 +67,6 @@ void main() async {
     debugPrint('⚠️ NotificationService init warning: $e');
   });
 
-  // Keep Render backend alive — ping /api/health every 10 minutes
-  // Render free tier sleeps after 15 min inactivity; this prevents cold starts
-  _startBackendKeepAlive();
-}
-
-void _startBackendKeepAlive() {
-  Timer.periodic(const Duration(minutes: 10), (_) async {
-    try {
-      await http
-          .get(Uri.parse('${ApiConfig.backendUrl}/api/health'))
-          .timeout(const Duration(seconds: 10));
-      debugPrint('✅ Backend keep-alive ping sent');
-    } catch (e) {
-      debugPrint('⚠️ Backend keep-alive ping failed: $e');
-    }
-  });
 }
 
 class F1HubApp extends StatelessWidget {

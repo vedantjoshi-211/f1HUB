@@ -25,7 +25,10 @@ class NewsDetailScreen extends StatelessWidget {
                 icon: const Icon(Icons.share),
                 onPressed: () {
                   Share.share(
-                    '${news.title}\n\nTo view the full article, download the app:\nhttps://f1hub.app',
+                    '${news.title}\n\n'
+                    'Read more on F1 HUB — the ultimate Formula 1 companion app!\n\n'
+                    '📱 Download F1 HUB on Android:\n'
+                    'https://play.google.com/store/apps/details?id=com.vedant.f1hub',
                   );
                 },
               ),

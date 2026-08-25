@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/ad_service.dart';
+import '../../services/in_app_update_service.dart';
 import '../race/race_weekend_screen.dart';
 import '../schedule/schedule_screen.dart';
 import '../standings/standings_screen.dart';
@@ -18,6 +19,17 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   bool _initialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Check for Play Store updates after first frame renders
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        InAppUpdateService.instance.checkForUpdate(context);
+      }
+    });
+  }
 
   @override
   void didChangeDependencies() {

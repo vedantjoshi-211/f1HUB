@@ -10,9 +10,9 @@ import '../../data/models/race_control_model.dart';
 import '../../data/models/stint_model.dart';
 import '../../data/models/pit_model.dart';
 import '../../data/models/driver_model.dart';
+import '../../providers/live_timing_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/meeting_provider.dart';
-import '../../providers/live_timing_provider.dart';
 import '../../providers/driver_provider.dart';
 import '../../providers/timezone_provider.dart';
 import '../../core/utils/time_utils.dart';
@@ -262,14 +262,11 @@ class RaceWeekendScreen extends ConsumerWidget {
       color: AppColors.f1Red,
       backgroundColor: AppColors.backgroundCard,
       onRefresh: () async {
-        ref.invalidate(livePositionsProvider(sessionKey));
-        ref.invalidate(sessionWeatherProvider(sessionKey));
-        ref.invalidate(raceControlProvider(sessionKey));
-        ref.invalidate(stintsProvider(sessionKey));
-        ref.invalidate(pitsProvider(sessionKey));
-        ref.invalidate(latestDriversProvider);
-        // Give providers a moment to start reloading
-        await Future.delayed(const Duration(milliseconds: 500));
+        // Increment the trigger — all stream providers will immediately
+        // re-poll without destroying their state (no blank flash).
+        ref.read(pitwallRefreshTriggerProvider.notifier).state++;
+        // Brief wait so the refresh indicator is visible to user
+        await Future.delayed(const Duration(milliseconds: 800));
       },
       child: CustomScrollView(
         slivers: [
@@ -304,7 +301,7 @@ class RaceWeekendScreen extends ConsumerWidget {
                   : Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        'Position data unavailable. Will retry automatically.',
+                        'Positions and other data will be available after session.',
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -322,7 +319,7 @@ class RaceWeekendScreen extends ConsumerWidget {
                   : Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
-                        'No weather data.',
+                        'Weather data will be available after session.',
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -353,7 +350,7 @@ class RaceWeekendScreen extends ConsumerWidget {
                   : Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        'Tyre data unavailable. Will retry automatically.',
+                        'Tyre strategy data will be available after session.',
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -366,9 +363,9 @@ class RaceWeekendScreen extends ConsumerWidget {
           _buildSectionHeader('RACE CONTROL'),
           SliverToBoxAdapter(
             child: raceControlAsync.when(
-              data: (msgs) => _buildRaceControl(msgs, timezone),
+              data: (msgs) => _buildRaceControl(msgs, timezone, session),
               loading: () => raceControlAsync.asData?.value != null
-                  ? _buildRaceControl(raceControlAsync.asData!.value, timezone)
+                  ? _buildRaceControl(raceControlAsync.asData!.value, timezone, session)
                   : const Center(
                       child: Padding(
                         padding: EdgeInsets.all(24),
@@ -376,11 +373,11 @@ class RaceWeekendScreen extends ConsumerWidget {
                       ),
                     ),
               error: (_, __) => raceControlAsync.asData?.value != null
-                  ? _buildRaceControl(raceControlAsync.asData!.value, timezone)
+                  ? _buildRaceControl(raceControlAsync.asData!.value, timezone, session)
                   : Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        'Race control messages unavailable.',
+                        'Race control messages will be available after session.',
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -413,7 +410,7 @@ class RaceWeekendScreen extends ConsumerWidget {
                   : Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        'Pit stop data unavailable.',
+                        'Pit stop data will be available after session.',
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -729,12 +726,27 @@ class RaceWeekendScreen extends ConsumerWidget {
     if (positions.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(16),
-        child: Text(
-          'No position data available.',
-          style: AppTypography.bodyMedium.copyWith(
-            color: AppColors.textSecondary,
-          ),
-        ),
+        child: session.isLive
+            ? Row(
+                children: [
+                  const Icon(Icons.sensors, color: AppColors.f1Red, size: 18),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      '🔴 Session is live! Timing data is being collected — pull down to refresh or check back in a moment.',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : Text(
+                'Positions and other data will be available after session.',
+                style: AppTypography.bodyMedium.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
       );
     }
 
@@ -849,23 +861,38 @@ class RaceWeekendScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildRaceControl(List<RaceControlModel> msgs, AppTimezone timezone) {
+  Widget _buildRaceControl(List<RaceControlModel> msgs, AppTimezone timezone, SessionModel session) {
     if (msgs.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(16),
-        child: Text(
-          'No race control messages.',
-          style: AppTypography.bodyMedium.copyWith(
-            color: AppColors.textSecondary,
-          ),
-        ),
+        child: session.isLive
+            ? Row(
+                children: [
+                  const Icon(Icons.sensors, color: AppColors.f1Red, size: 18),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      '🔴 Session is live! Race control messages will appear here as the session progresses.',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : Text(
+                'No race control messages.',
+                style: AppTypography.bodyMedium.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
       );
     }
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
-        children: msgs.take(10).map((m) {
+        children: msgs.take(50).map((m) {
           final flagColor = _flagColor(m.flag);
           final timeStr = m.date != null
               ? '${formatDateTimeInZone(m.date!, timezone, 'HH:mm:ss')} ${timezone.displayName}'

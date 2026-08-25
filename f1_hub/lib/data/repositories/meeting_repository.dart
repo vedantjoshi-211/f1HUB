@@ -11,10 +11,16 @@ class MeetingRepository {
   final OpenF1Service _service;
   MeetingRepository(this._service);
 
-  /// Fetch all meetings for the given year (defaults to current year).
   Future<List<MeetingModel>> getMeetings({int? year}) async {
     year ??= getAppNow().year;
-    final raw = await _service.getMeetings(queryParameters: {'year': year});
+    var raw = await _service.getMeetings(queryParameters: {'year': year});
+    
+    int fallbackYear = year;
+    while (raw.isEmpty && fallbackYear > 2023) {
+      fallbackYear--;
+      raw = await _service.getMeetings(queryParameters: {'year': fallbackYear});
+    }
+
     return raw
         .map((j) => MeetingModel.fromJson(j as Map<String, dynamic>))
         .toList();

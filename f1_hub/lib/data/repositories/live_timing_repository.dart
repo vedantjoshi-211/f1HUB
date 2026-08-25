@@ -23,6 +23,7 @@ class LiveTimingRepository {
     final raw = await _service.getPositions(
       queryParameters: {'session_key': sessionKey},
     );
+    if (raw.isEmpty) return [];
     final all = raw
         .map((j) => PositionModel.fromJson(j as Map<String, dynamic>))
         .toList();
@@ -74,16 +75,17 @@ class LiveTimingRepository {
     return all.first;
   }
 
-  /// Recent race control messages (last 20).
+  /// All race control messages for the session, newest first.
   Future<List<RaceControlModel>> getRaceControl(int sessionKey) async {
     final raw = await _service.getRaceControl(
       queryParameters: {'session_key': sessionKey},
     );
+    if (raw.isEmpty) return [];
     final msgs = raw
         .map((j) => RaceControlModel.fromJson(j as Map<String, dynamic>))
         .toList();
     msgs.sort((a, b) => (b.date ?? DateTime(0)).compareTo(a.date ?? DateTime(0)));
-    return msgs.take(20).toList();
+    return msgs.take(50).toList();
   }
 
   /// Tyre stints for all drivers in the session.
@@ -91,6 +93,7 @@ class LiveTimingRepository {
     final raw = await _service.getStints(
       queryParameters: {'session_key': sessionKey},
     );
+    if (raw.isEmpty) return [];
     return raw.map((j) => StintModel.fromJson(j as Map<String, dynamic>)).toList();
   }
 
@@ -109,6 +112,7 @@ class LiveTimingRepository {
     final raw = await _service.getIntervals(
       queryParameters: {'session_key': sessionKey},
     );
+    if (raw.isEmpty) return [];
     final all = raw
         .map((j) => IntervalModel.fromJson(j as Map<String, dynamic>))
         .toList();

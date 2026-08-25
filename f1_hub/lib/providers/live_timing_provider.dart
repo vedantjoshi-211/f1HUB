@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart' show StateProvider;
 import '../data/models/position_model.dart';
 import '../data/models/weather_model.dart';
 import '../data/models/race_control_model.dart';
@@ -16,7 +17,14 @@ Duration _pollInterval(bool isLive) =>
     isLive ? const Duration(seconds: 5) : const Duration(seconds: 30);
 
 // ---------------------------------------------------------------------------
-// Live Positions — auto-refreshes every 5s when live, 30s otherwise
+// Refresh Trigger — incrementing this causes all stream providers to
+// immediately re-poll WITHOUT destroying the stream (so _lastGood is kept
+// and the UI never flashes blank during a pull-to-refresh).
+// ---------------------------------------------------------------------------
+final pitwallRefreshTriggerProvider = StateProvider<int>((ref) => 0);
+
+// ---------------------------------------------------------------------------
+// Live Positions
 // ---------------------------------------------------------------------------
 final livePositionsProvider =
     StreamProvider.family<List<PositionModel>, int>((ref, sessionKey) async* {
@@ -28,18 +36,41 @@ final livePositionsProvider =
     error: (_, __) => false,
   );
 
+  // Watch the refresh trigger — any change restarts the while-loop immediately
+  // by triggering a new stream emission cycle, but does NOT destroy the stream.
+  // We use a local completer so the trigger acts as an interrupt.
+  var lastTrigger = ref.read(pitwallRefreshTriggerProvider);
+
+  List<PositionModel> lastGood = [];
   while (true) {
     try {
-      yield await repo.getLatestPositions(sessionKey);
+      final result = await repo.getLatestPositions(sessionKey);
+      lastGood = result;
+      yield result;
     } catch (_) {
-      // silently skip on error, will retry next interval
+      // Preserve last good data — never blank out on transient failures
+      yield lastGood;
     }
-    await Future.delayed(_pollInterval(isLive));
+
+    // Wait for poll interval OR a manual refresh trigger, whichever comes first
+    final triggerCompleter = Completer<void>();
+    final subscription = ref.container
+        .listen(pitwallRefreshTriggerProvider, (_, next) {
+      if (next != lastTrigger && !triggerCompleter.isCompleted) {
+        lastTrigger = next;
+        triggerCompleter.complete();
+      }
+    });
+    await Future.any([
+      Future.delayed(_pollInterval(isLive)),
+      triggerCompleter.future,
+    ]);
+    subscription.close();
   }
 });
 
 // ---------------------------------------------------------------------------
-// Weather — auto-refreshes every 5s when live, 30s otherwise
+// Weather
 // ---------------------------------------------------------------------------
 final sessionWeatherProvider =
     StreamProvider.family<WeatherModel?, int>((ref, sessionKey) async* {
@@ -51,16 +82,36 @@ final sessionWeatherProvider =
     error: (_, __) => false,
   );
 
+  var lastTrigger = ref.read(pitwallRefreshTriggerProvider);
+  WeatherModel? lastGood;
+
   while (true) {
     try {
-      yield await repo.getLatestWeather(sessionKey);
-    } catch (_) {}
-    await Future.delayed(_pollInterval(isLive));
+      final result = await repo.getLatestWeather(sessionKey);
+      lastGood = result;
+      yield result;
+    } catch (_) {
+      yield lastGood;
+    }
+
+    final triggerCompleter = Completer<void>();
+    final subscription = ref.container
+        .listen(pitwallRefreshTriggerProvider, (_, next) {
+      if (next != lastTrigger && !triggerCompleter.isCompleted) {
+        lastTrigger = next;
+        triggerCompleter.complete();
+      }
+    });
+    await Future.any([
+      Future.delayed(_pollInterval(isLive)),
+      triggerCompleter.future,
+    ]);
+    subscription.close();
   }
 });
 
 // ---------------------------------------------------------------------------
-// Race Control — auto-refreshes every 5s when live, 30s otherwise
+// Race Control
 // ---------------------------------------------------------------------------
 final raceControlProvider =
     StreamProvider.family<List<RaceControlModel>, int>((ref, sessionKey) async* {
@@ -72,16 +123,36 @@ final raceControlProvider =
     error: (_, __) => false,
   );
 
+  var lastTrigger = ref.read(pitwallRefreshTriggerProvider);
+  List<RaceControlModel> lastGood = [];
+
   while (true) {
     try {
-      yield await repo.getRaceControl(sessionKey);
-    } catch (_) {}
-    await Future.delayed(_pollInterval(isLive));
+      final result = await repo.getRaceControl(sessionKey);
+      lastGood = result;
+      yield result;
+    } catch (_) {
+      yield lastGood;
+    }
+
+    final triggerCompleter = Completer<void>();
+    final subscription = ref.container
+        .listen(pitwallRefreshTriggerProvider, (_, next) {
+      if (next != lastTrigger && !triggerCompleter.isCompleted) {
+        lastTrigger = next;
+        triggerCompleter.complete();
+      }
+    });
+    await Future.any([
+      Future.delayed(_pollInterval(isLive)),
+      triggerCompleter.future,
+    ]);
+    subscription.close();
   }
 });
 
 // ---------------------------------------------------------------------------
-// Tyre Stints — auto-refreshes every 5s when live, 30s otherwise
+// Tyre Stints
 // ---------------------------------------------------------------------------
 final stintsProvider =
     StreamProvider.family<List<StintModel>, int>((ref, sessionKey) async* {
@@ -93,16 +164,36 @@ final stintsProvider =
     error: (_, __) => false,
   );
 
+  var lastTrigger = ref.read(pitwallRefreshTriggerProvider);
+  List<StintModel> lastGood = [];
+
   while (true) {
     try {
-      yield await repo.getStints(sessionKey);
-    } catch (_) {}
-    await Future.delayed(_pollInterval(isLive));
+      final result = await repo.getStints(sessionKey);
+      lastGood = result;
+      yield result;
+    } catch (_) {
+      yield lastGood;
+    }
+
+    final triggerCompleter = Completer<void>();
+    final subscription = ref.container
+        .listen(pitwallRefreshTriggerProvider, (_, next) {
+      if (next != lastTrigger && !triggerCompleter.isCompleted) {
+        lastTrigger = next;
+        triggerCompleter.complete();
+      }
+    });
+    await Future.any([
+      Future.delayed(_pollInterval(isLive)),
+      triggerCompleter.future,
+    ]);
+    subscription.close();
   }
 });
 
 // ---------------------------------------------------------------------------
-// Pit Stops — auto-refreshes every 5s when live, 30s otherwise
+// Pit Stops
 // ---------------------------------------------------------------------------
 final pitsProvider =
     StreamProvider.family<List<PitModel>, int>((ref, sessionKey) async* {
@@ -114,16 +205,36 @@ final pitsProvider =
     error: (_, __) => false,
   );
 
+  var lastTrigger = ref.read(pitwallRefreshTriggerProvider);
+  List<PitModel> lastGood = [];
+
   while (true) {
     try {
-      yield await repo.getPits(sessionKey);
-    } catch (_) {}
-    await Future.delayed(_pollInterval(isLive));
+      final result = await repo.getPits(sessionKey);
+      lastGood = result;
+      yield result;
+    } catch (_) {
+      yield lastGood;
+    }
+
+    final triggerCompleter = Completer<void>();
+    final subscription = ref.container
+        .listen(pitwallRefreshTriggerProvider, (_, next) {
+      if (next != lastTrigger && !triggerCompleter.isCompleted) {
+        lastTrigger = next;
+        triggerCompleter.complete();
+      }
+    });
+    await Future.any([
+      Future.delayed(_pollInterval(isLive)),
+      triggerCompleter.future,
+    ]);
+    subscription.close();
   }
 });
 
 // ---------------------------------------------------------------------------
-// Intervals — auto-refreshes every 5s when live, 30s otherwise
+// Intervals
 // ---------------------------------------------------------------------------
 final intervalsProvider =
     StreamProvider.family<List<IntervalModel>, int>((ref, sessionKey) async* {
@@ -135,10 +246,30 @@ final intervalsProvider =
     error: (_, __) => false,
   );
 
+  var lastTrigger = ref.read(pitwallRefreshTriggerProvider);
+  List<IntervalModel> lastGood = [];
+
   while (true) {
     try {
-      yield await repo.getIntervals(sessionKey);
-    } catch (_) {}
-    await Future.delayed(_pollInterval(isLive));
+      final result = await repo.getIntervals(sessionKey);
+      lastGood = result;
+      yield result;
+    } catch (_) {
+      yield lastGood;
+    }
+
+    final triggerCompleter = Completer<void>();
+    final subscription = ref.container
+        .listen(pitwallRefreshTriggerProvider, (_, next) {
+      if (next != lastTrigger && !triggerCompleter.isCompleted) {
+        lastTrigger = next;
+        triggerCompleter.complete();
+      }
+    });
+    await Future.any([
+      Future.delayed(_pollInterval(isLive)),
+      triggerCompleter.future,
+    ]);
+    subscription.close();
   }
 });
