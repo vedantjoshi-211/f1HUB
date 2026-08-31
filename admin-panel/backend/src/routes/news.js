@@ -18,7 +18,7 @@ const {
 router.get('/public', validateNewsQuery, async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
-    const limit = Math.min(parseInt(req.query.limit) || 1000, 1000);
+    const limit = Math.min(parseInt(req.query.limit) || 20, 50);
     // req.query.search is already sanitized (regex-escaped) by validateNewsQuery
     const category = req.query.category;
     const search = req.query.search;
@@ -35,6 +35,7 @@ router.get('/public', validateNewsQuery, async (req, res) => {
     }
 
     const articles = await News.find(filter)
+      .select('-body') // Exclude the heavy body field to save bandwidth
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
@@ -73,7 +74,7 @@ router.use(authMiddleware);
 router.get('/', validateNewsQuery, async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
-    const limit = Math.min(parseInt(req.query.limit) || 1000, 1000);
+    const limit = Math.min(parseInt(req.query.limit) || 100, 100);
     const category = req.query.category;
     const skip = (page - 1) * limit;
 
