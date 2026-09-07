@@ -35,7 +35,6 @@ router.get('/public', validateNewsQuery, async (req, res) => {
     }
 
     const articles = await News.find(filter)
-      .select('-body') // Exclude the heavy body field to save bandwidth
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
