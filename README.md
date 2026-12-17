@@ -1,9 +1,7 @@
 <div align="center">
-  <img src="https://upload.wikimedia.org/wikipedia/commons/3/33/F1.svg" alt="F1 Logo" width="150"/>
+  # 🏎️ BOX BOX — Your Personal Pit Wall
   
-  # 🏎️ F1 Hub — Your Personal Pit Wall
-  
-  **A futuristic, high-performance Formula 1 companion app built with Flutter.** <br>
+  **A futuristic, high-performance motorsport companion app built with Flutter.** <br>
   *Track every apex, podium, and championship battle in real-time.*
 
   [![Flutter](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev/)
@@ -16,7 +14,7 @@
 
 ## 🚦 Welcome to the Grid
 
-**F1 Hub** is the ultimate companion application for Formula 1 fans. Designed with a striking, tech-forward aesthetic inspired by the telemetry screens on a team's pit wall, this app brings the adrenaline of the 2025 F1 Season straight to your fingertips. 
+**BOX BOX** is the ultimate companion application for motorsport fans. Designed with a striking, tech-forward aesthetic inspired by the telemetry screens on a team's pit wall, this app brings the adrenaline of the racing season straight to your fingertips.
 
 Say goodbye to boring lists and welcome **neon accents, carbon-fiber textures, and custom double-chamfered cards** that look like they belong on a steering wheel display.
 
@@ -47,7 +45,7 @@ Say goodbye to boring lists and welcome **neon accents, carbon-fiber textures, a
 
 The application boasts a **Custom Design System** crafted specifically to invoke the feeling of speed and technology:
 - **Deep Black Canvas:** `#070707` backgrounds heavily contrast against team colors.
-- **Neon Accents:** F1's signature red `#F51D31` is used for live data, active tabs, and glowing rings.
+- **Neon Accents:** High-contrast racing red `#F51D31` is used for live data, active tabs, and glowing rings.
 - **Custom Shapes:** Implementation of a complex `ClipPath` to create "Grid Pit Cards" featuring sharp, 14px chamfered corners, mimicking real-world racing HUDs.
 - **Typography:** Bold, italicized, tech-focused fonts (Titillium Web & Orbitron) to deliver a true motorsport identity.
 
@@ -72,11 +70,11 @@ Make sure you have [Flutter](https://docs.flutter.dev/get-started/install) insta
 ### Installation
 1. Clone the repository:
    ```bash
-   git clone https://github.com/vedantjoshi-211/f1HUB.git
+   git clone https://github.com/vedantjoshi-211/box-box.git
    ```
 2. Navigate into the project directory:
    ```bash
-   cd f1HUB/f1_hub
+   cd box-box/box_box
    ```
 3. Fetch the dependencies:
    ```bash

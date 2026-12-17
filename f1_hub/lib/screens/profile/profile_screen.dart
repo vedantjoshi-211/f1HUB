@@ -1,5 +1,5 @@
 // =============================================================================
-// F1 HUB — Profile Screen
+// BOX BOX — Profile Screen
 // =============================================================================
 // Shows account information, notification toggle, and sign-out button.
 // Accessible from the home app bar profile avatar.
@@ -84,7 +84,7 @@ class _ProfileScreenState extends State<ProfileScreen> with TickerProviderStateM
         ),
         title: Text('Sign Out?', style: AppTypography.headlineSmall),
         content: Text(
-          'You will be signed out of your F1 HUB account.',
+          'You will be signed out of your BOX BOX account.',
           style: AppTypography.bodyMedium,
         ),
         actions: [
@@ -345,7 +345,7 @@ class _ProfileScreenState extends State<ProfileScreen> with TickerProviderStateM
                     const SizedBox(height: 32),
 
                     Text(
-                      'F1 HUB  v1.0.0',
+                      'BOX BOX  v1.0.0',
                       style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary),
                     ),
                     const SizedBox(height: 6),

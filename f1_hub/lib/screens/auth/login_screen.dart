@@ -297,7 +297,7 @@ class _LoginScreenState extends State<LoginScreen>
             Image.asset('assets/images/logo.png', width: 32, height: 32),
             const SizedBox(width: 8),
             Text(
-              'F1 HUB',
+              'BOX BOX',
               style: AppTypography.labelSmall.copyWith(
                 color: AppColors.textSecondary,
                 letterSpacing: 2.5,

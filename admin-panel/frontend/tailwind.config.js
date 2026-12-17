@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        // F1 HUB Color Palette — mirrors app_theme.dart
+        // BOX BOX Color Palette — mirrors app_theme.dart
         bg: {
           primary: '#070707',
           secondary: '#0A0A0A',

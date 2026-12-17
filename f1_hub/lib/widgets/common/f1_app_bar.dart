@@ -62,7 +62,7 @@ class F1AppBar extends StatelessWidget implements PreferredSizeWidget {
             borderRadius: BorderRadius.circular(4),
           ),
           child: Text(
-            'F1',
+            'BOX',
             style: GoogleFonts.titilliumWeb(
               fontSize: 16,
               fontWeight: FontWeight.w900,
@@ -73,7 +73,7 @@ class F1AppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          'HUB',
+          'BOX',
           style: GoogleFonts.titilliumWeb(
             fontSize: 18,
             fontWeight: FontWeight.w800,

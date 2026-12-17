@@ -1,7 +1,7 @@
 {
-  "name": "f1hub-admin-backend",
+  "name": "boxbox-admin-backend",
   "version": "1.0.0",
-  "description": "F1 HUB Admin Panel Backend - Node.js + Express + MongoDB + FCM",
+  "description": "BOX BOX Admin Panel Backend - Node.js + Express + MongoDB + FCM",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",

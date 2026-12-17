@@ -1,5 +1,5 @@
 // =============================================================================
-// F1 HUB — F1 Start Gantry Reaction Time Test Screen
+// BOX BOX — Start Gantry Reaction Time Test Screen
 // =============================================================================
 // A mini-game that tests users' visual reaction speeds to F1 start lights.
 // =============================================================================

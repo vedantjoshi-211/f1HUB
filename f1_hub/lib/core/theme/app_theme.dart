@@ -1,5 +1,5 @@
 // =============================================================================
-// F1 HUB — App Theme
+// BOX BOX — App Theme
 // =============================================================================
 // This file is the SINGLE SOURCE OF TRUTH for all UI design decisions.
 // Every color, font, spacing, and style must be referenced from here.

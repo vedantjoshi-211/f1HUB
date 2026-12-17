@@ -81,7 +81,7 @@ const Dashboard = () => {
       <div className="page-header">
         <div>
           <h1 className="page-title">Dashboard</h1>
-          <p className="page-subtitle">F1 HUB Admin Overview</p>
+          <p className="page-subtitle">BOX BOX Admin Overview</p>
         </div>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-f1-teal/10 border border-f1-teal/30">

@@ -1,8 +1,8 @@
 // =============================================================================
-// F1 HUB — Contact Us Screen
+// BOX BOX — Contact Us Screen
 // =============================================================================
 // Displays support information and allows users to contact the developer.
-// Built with F1 HUB design patterns and typography.
+// Built with BOX BOX design patterns and typography.
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -21,7 +21,7 @@ class ContactUsScreen extends StatelessWidget {
       scheme: 'mailto',
       path: kSupportEmail,
       queryParameters: {
-        'subject': 'F1 HUB App Support',
+        'subject': 'BOX BOX App Support',
       },
     );
     try {

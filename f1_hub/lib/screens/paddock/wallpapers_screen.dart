@@ -1,5 +1,5 @@
 // =============================================================================
-// F1 HUB — Curated F1 Wallpapers Screen
+// BOX BOX — Curated Racing Wallpapers Screen
 // =============================================================================
 // Placeholder screen for team-categorized wallpapers coming in the next update.
 // =============================================================================

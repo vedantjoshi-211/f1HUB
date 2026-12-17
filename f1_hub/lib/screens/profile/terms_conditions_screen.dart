@@ -1,8 +1,8 @@
 // =============================================================================
-// F1 HUB — Terms & Conditions Screen
+// BOX BOX — Terms & Conditions Screen
 // =============================================================================
 // Displays terms of use and trademark disclaimers required for Play Store.
-// Built with F1 HUB design patterns and typography.
+// Built with BOX BOX design patterns and typography.
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -47,7 +47,7 @@ class TermsConditionsScreen extends StatelessWidget {
             const SizedBox(height: 24),
             _buildSection(
               title: '1. ACCEPTANCE OF TERMS',
-              content: 'By downloading, installing, or using F1 HUB, you agree to be bound by these Terms and Conditions. If you do not agree to these terms, please immediately uninstall the application and discontinue any use of our services.',
+              content: 'By downloading, installing, or using BOX BOX, you agree to be bound by these Terms and Conditions. If you do not agree to these terms, please immediately uninstall the application and discontinue any use of our services.',
             ),
             const SizedBox(height: 16),
             _buildSection(
@@ -56,7 +56,7 @@ class TermsConditionsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'F1 HUB is an UNOFFICIAL, community-driven fan application. This app is not associated in any way with the Formula 1 companies, FOM, or any racing teams.',
+                    'BOX BOX is an UNOFFICIAL, community-driven fan application. This app is not associated in any way with the Formula 1 companies, FOM, or any racing teams.',
                     style: AppTypography.bodyMedium,
                   ),
                   const SizedBox(height: 12),
@@ -64,7 +64,7 @@ class TermsConditionsScreen extends StatelessWidget {
                     'IMPORTANT IP NOTICE:\n'
                     'F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX, and related marks are trademarks of Formula One Licensing B.V. and the Fédération Internationale de l\'Automobile (FIA).\n\n'
                     'All copyright, logos, team names, driver names, race schedules, and news assets belong to their respective trademark and copyright holders. No infringement is intended.\n\n'
-                    'Note on Assets: F1 HUB does not bundle or host copyrighted images within its application package. Any team or driver imagery displayed is dynamically fetched from third-party APIs and public content delivery networks (CDNs) strictly for editorial, informational, and fan-reporting purposes under Fair Use principles.',
+                    'Note on Assets: BOX BOX does not bundle or host copyrighted images within its application package. Any team or driver imagery displayed is dynamically fetched from third-party APIs and public content delivery networks (CDNs) strictly for editorial, informational, and fan-reporting purposes under Fair Use principles.',
                   ),
                 ],
               ),
@@ -72,12 +72,12 @@ class TermsConditionsScreen extends StatelessWidget {
             const SizedBox(height: 16),
             _buildSection(
               title: '3. USER ACCOUNTS & SECURITY',
-              content: 'You must maintain the confidentiality of your credentials (such as email/Google Sign-In) used to access F1 HUB. You are solely responsible for all activities occurring under your account. We reserve the right to suspend or terminate accounts that violate our community standards or engage in disruptive behavior.',
+              content: 'You must maintain the confidentiality of your credentials (such as email/Google Sign-In) used to access BOX BOX. You are solely responsible for all activities occurring under your account. We reserve the right to suspend or terminate accounts that violate our community standards or engage in disruptive behavior.',
             ),
             const SizedBox(height: 16),
             _buildSection(
               title: '4. SERVICE AVAILABILITY & WARRANTY',
-              content: 'F1 HUB retrieves sports statistics, news feed highlights, and schedules from public data feeds. While we strive to present accurate, up-to-date information, the application is provided "as is" and "as available". We do not guarantee uninterrupted access, real-time accuracy, or error-free updates.',
+              content: 'BOX BOX retrieves sports statistics, news feed highlights, and schedules from public data feeds. While we strive to present accurate, up-to-date information, the application is provided "as is" and "as available". We do not guarantee uninterrupted access, real-time accuracy, or error-free updates.',
             ),
             const SizedBox(height: 16),
             _buildSection(
@@ -99,7 +99,7 @@ class TermsConditionsScreen extends StatelessWidget {
             const SizedBox(height: 16),
             _buildSection(
               title: '6. LIMITATION OF LIABILITY',
-              content: 'To the maximum extent permitted by law, F1 HUB, its developers, and contributors shall not be liable for any direct, indirect, incidental, or consequential damages resulting from your use of, or inability to use, the application.',
+              content: 'To the maximum extent permitted by law, BOX BOX, its developers, and contributors shall not be liable for any direct, indirect, incidental, or consequential damages resulting from your use of, or inability to use, the application.',
             ),
             const SizedBox(height: 16),
             _buildSection(
@@ -141,7 +141,7 @@ class TermsConditionsScreen extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'F1 HUB SERVICE AGREEMENT',
+                'BOX BOX SERVICE AGREEMENT',
                 style: GoogleFonts.titilliumWeb(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
@@ -153,7 +153,7 @@ class TermsConditionsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Welcome to F1 HUB. These Terms & Conditions outline the rules, rights, and responsibilities associated with using our fan application.',
+            'Welcome to BOX BOX. These Terms & Conditions outline the rules, rights, and responsibilities associated with using our fan application.',
             style: AppTypography.bodyMedium,
           ),
           const SizedBox(height: 12),

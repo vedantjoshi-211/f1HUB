@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 
 const routeTitles = {
   '/': { title: 'Dashboard', subtitle: 'Overview & quick stats' },
-  '/news': { title: 'News Manager', subtitle: 'Manage F1 news articles' },
+  '/news': { title: 'News Manager', subtitle: 'Manage motorsport news articles' },
   '/news/add': { title: 'Add News Article', subtitle: 'Create and publish news' },
   '/notifications': { title: 'Notifications', subtitle: 'Send & track push notifications' },
   '/navigation': { title: 'Navigation Config', subtitle: 'Configure notification deep links' },
@@ -22,7 +22,7 @@ const TopBar = ({ onMenuToggle }) => {
   const navigate = useNavigate();
   const isEditPage = location.pathname.startsWith('/news/edit/');
   const routeInfo = routeTitles[location.pathname] || {
-    title: isEditPage ? 'Edit Article' : 'F1 HUB Admin',
+    title: isEditPage ? 'Edit Article' : 'BOX BOX Admin',
     subtitle: isEditPage ? 'Update news article' : '',
   };
 

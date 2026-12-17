@@ -59,7 +59,7 @@ void main() async {
   // Mount UI immediately (prevents black screen on startup)
   runApp(const ProviderScope(
     observers: [AppProviderObserver()],
-    child: F1HubApp(),
+    child: BoxBoxApp(),
   ));
 
   // Initialize FCM notification service in background
@@ -69,13 +69,13 @@ void main() async {
 
 }
 
-class F1HubApp extends StatelessWidget {
-  const F1HubApp({super.key});
+class BoxBoxApp extends StatelessWidget {
+  const BoxBoxApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'F1 HUB',
+      title: 'BOX BOX',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
       navigatorKey: navigatorKey,

@@ -1,5 +1,5 @@
 // =============================================================================
-// F1 HUB — Team Radio Custom Message Generator Screen
+// BOX BOX — Team Radio Custom Message Generator Screen
 // =============================================================================
 // Renders an F1 TV style team radio broadcast overlay card.
 // Updates concurrently as the user types and changes drivers.
@@ -329,9 +329,9 @@ class _TeamRadioScreenState extends State<TeamRadioScreen> with SingleTickerProv
         final file = XFile.fromData(pngBytes, mimeType: 'image/png', name: 'f1_team_radio.png');
         await Share.shareXFiles(
           [file],
-          text: '📻 Live F1 Team Radio Overlay generated using F1 HUB!\n\n'
-              '📱 Download F1 HUB on Android:\n'
-              'https://play.google.com/store/apps/details?id=com.vedant.f1hub',
+          text: '📻 Live Team Radio Overlay generated using BOX BOX!\n\n'
+              '📱 Download BOX BOX on Android:\n'
+              'https://play.google.com/store/apps/details?id=com.vedant.boxbox',
         );
         return;
       }
@@ -355,9 +355,9 @@ class _TeamRadioScreenState extends State<TeamRadioScreen> with SingleTickerProv
         final file = XFile.fromData(gifBytes, mimeType: 'image/gif', name: 'f1_team_radio.gif');
         await Share.shareXFiles(
           [file],
-          text: '📻 Animated F1 Team Radio generated using F1 HUB!\n\n'
-              '📱 Download F1 HUB on Android:\n'
-              'https://play.google.com/store/apps/details?id=com.vedant.f1hub',
+          text: '📻 Animated Team Radio generated using BOX BOX!\n\n'
+              '📱 Download BOX BOX on Android:\n'
+              'https://play.google.com/store/apps/details?id=com.vedant.boxbox',
         );
         return;
       }
@@ -395,9 +395,9 @@ class _TeamRadioScreenState extends State<TeamRadioScreen> with SingleTickerProv
         final file = XFile.fromData(stickerBytes, mimeType: 'image/png', name: 'f1_sticker_512x512.png');
         await Share.shareXFiles(
           [file],
-          text: '🏎 F1 Radio Sticker — save to WhatsApp stickers!\n\n'
-              '📱 Download F1 HUB on Android:\n'
-              'https://play.google.com/store/apps/details?id=com.vedant.f1hub',
+          text: '🏎 Pit Radio Sticker — save to WhatsApp stickers!\n\n'
+              '📱 Download BOX BOX on Android:\n'
+              'https://play.google.com/store/apps/details?id=com.vedant.boxbox',
         );
         return;
       }

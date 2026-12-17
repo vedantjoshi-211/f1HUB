@@ -1,5 +1,5 @@
 // =============================================================================
-// F1 HUB — In-App Update Service
+// BOX BOX — In-App Update Service
 // =============================================================================
 // Checks for available updates on Google Play and prompts the user.
 // Uses "immediate" mode for critical updates and "flexible" mode otherwise.
@@ -47,7 +47,7 @@ class InAppUpdateService {
         backgroundColor: const Color(0xFF1A1A1A),
         duration: const Duration(seconds: 8),
         content: const Text(
-          '🏎 A new version of F1 HUB is ready to install!',
+          '🏎 A new version of BOX BOX is ready to install!',
           style: TextStyle(color: Colors.white),
         ),
         action: SnackBarAction(

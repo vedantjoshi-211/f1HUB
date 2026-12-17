@@ -48,7 +48,7 @@ const sendNotification = async (payload) => {
       };
       message.android = {
         notification: {
-          channelId: 'f1hub_notifications',
+          channelId: 'boxbox_notifications',
           priority: 'high',
           defaultSound: true,
           ...(imageUrl && { imageUrl }),
@@ -79,7 +79,7 @@ const sendNotification = async (payload) => {
       notification: { title, body, ...(imageUrl && { imageUrl }) },
       data,
       android: {
-        notification: { channelId: 'f1hub_notifications', priority: 'high' },
+        notification: { channelId: 'boxbox_notifications', priority: 'high' },
         priority: 'high',
       },
       apns: {
@@ -118,7 +118,7 @@ const sendMulticastNotification = async (payload, tokens) => {
     notification: { title, body, ...(imageUrl && { imageUrl }) },
     data,
     android: {
-      notification: { channelId: 'f1hub_notifications', priority: 'high' },
+      notification: { channelId: 'boxbox_notifications', priority: 'high' },
       priority: 'high',
     },
     apns: {

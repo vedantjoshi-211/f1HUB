@@ -37,7 +37,7 @@ const SidebarPanel = ({ user, onClose, onLogout }) => (
             <Flag size={18} className="text-white" strokeWidth={2.5} />
           </div>
           <div>
-            <h1 className="text-white font-black text-lg tracking-tight leading-none">F1 HUB</h1>
+            <h1 className="text-white font-black text-lg tracking-tight leading-none">BOX BOX</h1>
             <p className="text-f1-red text-xs font-bold uppercase tracking-widest mt-0.5">Admin Panel</p>
           </div>
         </div>

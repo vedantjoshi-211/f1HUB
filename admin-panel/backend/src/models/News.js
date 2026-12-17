@@ -36,7 +36,7 @@ const newsSchema = new mongoose.Schema(
     },
     author: {
       type: String,
-      default: 'F1 HUB Admin',
+      default: 'BOX BOX Admin',
     },
     navigationRoute: {
       type: String,

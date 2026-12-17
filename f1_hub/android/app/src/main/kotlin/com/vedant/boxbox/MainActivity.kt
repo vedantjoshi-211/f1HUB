@@ -1,4 +1,4 @@
-package com.example.f1_hub
+package com.vedant.boxbox
 
 import io.flutter.embedding.android.FlutterActivity
 

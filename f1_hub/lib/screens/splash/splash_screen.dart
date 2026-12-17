@@ -236,7 +236,7 @@ class _SplashScreenState extends State<SplashScreen>
               children: [
                 const Spacer(flex: 2),
 
-                // F1 HUB Logo
+                // BOX BOX Logo
                 AnimatedBuilder(
                   animation: _logoController,
                   builder: (_, __) => Transform.scale(

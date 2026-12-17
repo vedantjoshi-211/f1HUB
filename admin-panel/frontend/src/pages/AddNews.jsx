@@ -17,7 +17,7 @@ const defaultForm = {
   imagePublicId: '',
   category: 'General',
   tags: [],
-  author: 'F1 HUB Admin',
+  author: 'BOX BOX Admin',
   navigationRoute: '/news',
   sendNotification: false,
   isPublished: true,
@@ -279,7 +279,7 @@ const AddNews = () => {
               onChange={({ url, publicId }) =>
                 setForm(prev => ({ ...prev, imageUrl: url, imagePublicId: publicId }))
               }
-              folder="f1hub/news"
+              folder="boxbox/news"
             />
           </div>
 

@@ -10,9 +10,9 @@ import toast from 'react-hot-toast';
  * @param {string} value - Current image URL (controlled)
  * @param {string} publicId - Current Cloudinary public_id
  * @param {Function} onChange - Called with { url, publicId }
- * @param {string} folder - Cloudinary folder (default: 'f1hub/news')
+ * @param {string} folder - Cloudinary folder (default: 'boxbox/news')
  */
-const ImageUploader = ({ value, publicId, onChange, folder = 'f1hub/news', label = 'Article Image' }) => {
+const ImageUploader = ({ value, publicId, onChange, folder = 'boxbox/news', label = 'Article Image' }) => {
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef(null);

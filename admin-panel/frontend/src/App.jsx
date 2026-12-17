@@ -60,7 +60,7 @@ const ProtectedRoute = ({ children }) => {
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 spinner" />
           <p className="text-text-secondary text-sm font-semibold tracking-widest uppercase">
-            Loading F1 HUB Admin...
+            Loading BOX BOX Admin...
           </p>
         </div>
       </div>

@@ -41,7 +41,7 @@ const Login = () => {
                           shadow-red-glow mb-4">
             <Flag size={28} className="text-white" strokeWidth={2.5} />
           </div>
-          <h1 className="text-3xl font-black text-white tracking-tight">F1 HUB</h1>
+          <h1 className="text-3xl font-black text-white tracking-tight">BOX BOX</h1>
           <p className="text-text-secondary text-sm mt-1 tracking-widest uppercase font-semibold">
             Admin Control Panel
           </p>
@@ -69,7 +69,7 @@ const Login = () => {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@f1hub.com"
+                placeholder="admin@boxbox.app"
                 className="f1-input"
                 required
                 autoComplete="email"
@@ -124,7 +124,7 @@ const Login = () => {
 
         {/* Footer */}
         <p className="text-center text-text-tertiary text-xs mt-6">
-          F1 HUB Admin · Secured by Firebase Auth
+          BOX BOX Admin · Secured by Firebase Auth
         </p>
       </div>
     </div>

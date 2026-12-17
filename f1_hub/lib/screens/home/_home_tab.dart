@@ -115,8 +115,8 @@ class _HomeTabState extends ConsumerState<HomeTab> {
             const SizedBox(height: 8),
             Text(
               alreadyDenied
-                  ? 'Notifications are currently blocked. Please go to Settings › Apps › F1 HUB › Notifications to enable them.'
-                  : 'Get instant alerts for breaking F1 news, live race updates, qualifying results, and paddock highlights directly on your device.',
+                  ? 'Notifications are currently blocked. Please go to Settings › Apps › BOX BOX › Notifications to enable them.'
+                  : 'Get instant alerts for breaking motorsport news, live race updates, qualifying results, and paddock highlights directly on your device.',
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 13,
@@ -271,7 +271,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
               Image.asset('assets/images/logo.png', height: 32, fit: BoxFit.contain),
               const SizedBox(width: 12),
               Text(
-                'F1 Hub',
+                'BOX BOX',
                 style: GoogleFonts.orbitron(
                   fontSize: 22,
                   fontWeight: FontWeight.w900,

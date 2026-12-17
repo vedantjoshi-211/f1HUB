@@ -150,7 +150,7 @@ const Notifications = () => {
                   onChange={({ url, publicId }) =>
                     setForm(prev => ({ ...prev, imageUrl: url, imagePublicId: publicId }))
                   }
-                  folder="f1hub/notifications"
+                  folder="boxbox/notifications"
                   label="Notification Image"
                 />
               )}

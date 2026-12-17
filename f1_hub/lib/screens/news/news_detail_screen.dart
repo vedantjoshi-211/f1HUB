@@ -26,9 +26,9 @@ class NewsDetailScreen extends StatelessWidget {
                 onPressed: () {
                   Share.share(
                     '${news.title}\n\n'
-                    'Read more on F1 HUB — the ultimate Formula 1 companion app!\n\n'
-                    '📱 Download F1 HUB on Android:\n'
-                    'https://play.google.com/store/apps/details?id=com.vedant.f1hub',
+                    'Read more on BOX BOX — your ultimate motorsport companion app!\n\n'
+                    '📱 Download BOX BOX on Android:\n'
+                    'https://play.google.com/store/apps/details?id=com.vedant.boxbox',
                   );
                 },
               ),

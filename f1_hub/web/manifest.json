@@ -1,11 +1,11 @@
 {
-    "name": "f1_hub",
-    "short_name": "f1_hub",
+    "name": "BOX BOX",
+    "short_name": "BOX BOX",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "BOX BOX - Everything before and after lights out.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -162,7 +162,17 @@ const validateUserRegister = [
 ];
 
 // ─── Upload Validators ────────────────────────────────────────────────────────
-const ALLOWED_FOLDERS = ['f1hub/news', 'f1hub/drivers', 'f1hub/teams', 'f1hub/general'];
+const ALLOWED_FOLDERS = [
+  'boxbox/news',
+  'boxbox/drivers',
+  'boxbox/teams',
+  'boxbox/general',
+  'boxbox/notifications',
+  'f1hub/news',
+  'f1hub/drivers',
+  'f1hub/teams',
+  'f1hub/general',
+];
 
 const validateFolder = (req, res, next) => {
   const folder = req.body.folder;

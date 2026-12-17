@@ -98,7 +98,7 @@ app.use('/api/upload', uploadRoutes);
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
-    service: 'F1 HUB Admin API',
+    service: 'BOX BOX Admin API',
     timestamp: new Date().toISOString(),
     mongo: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
   });
@@ -125,7 +125,7 @@ app.use((err, req, res, next) => {
 
 // ─── Start Server ─────────────────────────────────────────────────────────────
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`\n🏎️  F1 HUB Admin API running on http://localhost:${PORT}`);
+  console.log(`\n🏎️  BOX BOX Admin API running on http://localhost:${PORT}`);
   console.log(`📊 Environment: ${process.env.NODE_ENV}`);
   console.log(`🔒 CORS allowed origins: ${allowedOrigins.join(', ')}`);
   console.log(`─────────────────────────────────────────\n`);

@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <application
-        android:label="F1 Hub"
+        android:label="BOX BOX"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

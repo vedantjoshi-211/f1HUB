@@ -14,7 +14,7 @@ cloudinary.config({
  * @param {string} folder - Cloudinary folder name
  * @returns {Promise<{url: string, publicId: string}>}
  */
-const uploadToCloudinary = (buffer, folder = 'f1hub') => {
+const uploadToCloudinary = (buffer, folder = 'boxbox') => {
   return new Promise((resolve, reject) => {
     const uploadStream = cloudinary.uploader.upload_stream(
       {

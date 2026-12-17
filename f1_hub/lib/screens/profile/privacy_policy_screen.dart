@@ -1,8 +1,8 @@
 // =============================================================================
-// F1 HUB — Privacy Policy Screen
+// BOX BOX — Privacy Policy Screen
 // =============================================================================
 // Displays the privacy policy terms required for Play Store publication.
-// Built with F1 HUB design patterns and typography.
+// Built with BOX BOX design patterns and typography.
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -47,7 +47,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
             const SizedBox(height: 24),
             _buildSection(
               title: '1. INTRODUCTION',
-              content: 'F1 HUB ("we", "us", or "our") is a fan-centric application dedicated to Formula 1 enthusiasts. We respect your privacy and are committed to protecting the personal data you share with us. This Privacy Policy explains how we collect, use, and safeguard your information when you use our mobile application.',
+              content: 'BOX BOX ("we", "us", or "our") is a fan-centric application dedicated to motorsport enthusiasts. We respect your privacy and are committed to protecting the personal data you share with us. This Privacy Policy explains how we collect, use, and safeguard your information when you use our mobile application.',
             ),
             const SizedBox(height: 16),
             _buildSection(
@@ -56,7 +56,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'We only collect information that is necessary to provide you with the services and features of F1 HUB:',
+                    'We only collect information that is necessary to provide you with the services and features of BOX BOX:',
                     style: AppTypography.bodyMedium,
                   ),
                   const SizedBox(height: 12),
@@ -95,14 +95,14 @@ class PrivacyPolicyScreen extends StatelessWidget {
             const SizedBox(height: 16),
             _buildSection(
               title: '4. THIRD-PARTY SERVICES & CONTENT',
-              content: 'F1 HUB utilizes trusted third-party SDKs and public APIs that process data in accordance with their own privacy policies. These include:\n\n'
+              content: 'BOX BOX utilizes trusted third-party SDKs and public APIs that process data in accordance with their own privacy policies. These include:\n\n'
                   '• Google Play Services\n'
                   '• Firebase Authentication (User management and login)\n'
                   '• Firebase Cloud Messaging (Notification delivery)\n'
                   '• Firebase Crashlytics (Crash reporting)\n'
                   '• Ergast / OpenF1 Developer APIs (For retrieving public sports statistics and schedules)\n'
                   '• Cloudinary / Public CDNs (For dynamically fetching driver and team imagery)\n\n'
-                  'Please note that F1 HUB acts as a client that dynamically fetches sports data and assets from these public providers. We do not host, store, or own the imagery fetched from these third-party CDNs.',
+                  'Please note that BOX BOX acts as a client that dynamically fetches sports data and assets from these public providers. We do not host, store, or own the imagery fetched from these third-party CDNs.',
             ),
             const SizedBox(height: 16),
             _buildSection(
@@ -167,7 +167,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'F1 HUB OFFICIAL POLICY',
+                'BOX BOX OFFICIAL POLICY',
                 style: GoogleFonts.titilliumWeb(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
@@ -179,7 +179,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'This Privacy Policy describes the rules and guidelines governing user data collection, security, and usage in F1 HUB. Please read it carefully.',
+            'This Privacy Policy describes the rules and guidelines governing user data collection, security, and usage in BOX BOX. Please read it carefully.',
             style: AppTypography.bodyMedium,
           ),
           const SizedBox(height: 12),

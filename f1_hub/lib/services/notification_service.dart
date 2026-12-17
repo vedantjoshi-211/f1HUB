@@ -1,5 +1,5 @@
 // =============================================================================
-// F1 HUB — Notification Service
+// BOX BOX — Notification Service
 // =============================================================================
 // Handles Firebase Cloud Messaging (FCM):
 //  - Token registration with admin backend
@@ -65,7 +65,7 @@ class NotificationService {
   /// Uses UID-scoped key so each account has its own notification history.
   static Future<void> saveIncomingMessageToLocal(RemoteMessage message) async {
     try {
-      final title = message.notification?.title ?? message.data['title'] ?? 'F1 HUB Notification';
+      final title = message.notification?.title ?? message.data['title'] ?? 'BOX BOX Notification';
       final body = message.notification?.body ?? message.data['body'] ?? '';
       if (title.isEmpty && body.isEmpty) return;
 
@@ -208,7 +208,7 @@ class NotificationService {
         saveIncomingMessageToLocal(message);
 
         final notification = message.notification;
-        final title = notification?.title ?? message.data['title'] ?? 'F1 HUB Notification';
+        final title = notification?.title ?? message.data['title'] ?? 'BOX BOX Notification';
         final body = notification?.body ?? message.data['body'] ?? '';
 
         if (!kIsWeb && title.isNotEmpty) {

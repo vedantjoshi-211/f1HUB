@@ -51,7 +51,7 @@ router.post(
         return res.status(400).json({ error: 'No image file provided' });
       }
 
-      const folder = req.body.folder || 'f1hub/news';
+      const folder = req.body.folder || 'boxbox/news';
 
       const result = await uploadToCloudinary(req.file.buffer, folder);
 
