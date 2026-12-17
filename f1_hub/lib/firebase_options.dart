@@ -41,50 +41,50 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAkYX929sSyBoWDJoU8uHAbELd0TrF7Gyk',
-    appId: '1:131260917402:web:73bce106336091b1b16123',
-    messagingSenderId: '131260917402',
-    projectId: 'f1-hub-21',
-    authDomain: 'f1-hub-21.firebaseapp.com',
-    storageBucket: 'f1-hub-21.firebasestorage.app',
-    measurementId: 'G-ZTFS224SCR',
+    apiKey: 'AIzaSyCT0E8HWxKLXCucg4Rnw4fLB6VW-6taIVM',
+    appId: '1:514008529344:web:cc998b2b0ed702e6cc3025',
+    messagingSenderId: '514008529344',
+    projectId: 'box-box-max',
+    authDomain: 'box-box-max.firebaseapp.com',
+    storageBucket: 'box-box-max.firebasestorage.app',
+    measurementId: 'G-XBH22K7WV5',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBdVCajPenAFWrfwx1YvP1jl7dm6Iyyc_A',
-    appId: '1:131260917402:android:693e18988b95660bb16123',
-    messagingSenderId: '131260917402',
-    projectId: 'f1-hub-21',
-    storageBucket: 'f1-hub-21.firebasestorage.app',
+    apiKey: 'AIzaSyC96SJZ7OFturTZZS9GbFCuVHXyLxneZ5w',
+    appId: '1:514008529344:android:74a776a9b97cee1bcc3025',
+    messagingSenderId: '514008529344',
+    projectId: 'box-box-max',
+    storageBucket: 'box-box-max.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBaUhVJX8ZdWYcEEbojSxd2SpUorNRBjqg',
-    appId: '1:131260917402:ios:69d08aaf61ce1326b16123',
-    messagingSenderId: '131260917402',
-    projectId: 'f1-hub-21',
-    storageBucket: 'f1-hub-21.firebasestorage.app',
-    iosClientId: '131260917402-aebe4q2e2717p2ufpmefmvoc1c46emm5.apps.googleusercontent.com',
-    iosBundleId: 'com.example.f1Hub',
+    apiKey: 'AIzaSyCQ6WyR6-L6vIKfRUUqBjvyOkf9IDi3XX4',
+    appId: '1:514008529344:ios:0ce7338243766c65cc3025',
+    messagingSenderId: '514008529344',
+    projectId: 'box-box-max',
+    storageBucket: 'box-box-max.firebasestorage.app',
+    androidClientId: '514008529344-kcjsrkj604a3lqcqpivh522fc26mtsi1.apps.googleusercontent.com',
+    iosClientId: '514008529344-c9bcg907t384raoiski2qv4omammrrr3.apps.googleusercontent.com',
+    iosBundleId: 'com.vedant.boxbox',
   );
-
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyBaUhVJX8ZdWYcEEbojSxd2SpUorNRBjqg',
-    appId: '1:131260917402:ios:69d08aaf61ce1326b16123',
-    messagingSenderId: '131260917402',
-    projectId: 'f1-hub-21',
-    storageBucket: 'f1-hub-21.firebasestorage.app',
-    iosClientId: '131260917402-aebe4q2e2717p2ufpmefmvoc1c46emm5.apps.googleusercontent.com',
-    iosBundleId: 'com.example.f1Hub',
+    apiKey: 'AIzaSyCQ6WyR6-L6vIKfRUUqBjvyOkf9IDi3XX4',
+    appId: '1:514008529344:ios:0ce7338243766c65cc3025',
+    messagingSenderId: '514008529344',
+    projectId: 'box-box-max',
+    storageBucket: 'box-box-max.firebasestorage.app',
+    androidClientId: '514008529344-kcjsrkj604a3lqcqpivh522fc26mtsi1.apps.googleusercontent.com',
+    iosClientId: '514008529344-c9bcg907t384raoiski2qv4omammrrr3.apps.googleusercontent.com',
+    iosBundleId: 'com.vedant.boxbox',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyAkYX929sSyBoWDJoU8uHAbELd0TrF7Gyk',
-    appId: '1:131260917402:web:1178eefe3914135fb16123',
-    messagingSenderId: '131260917402',
-    projectId: 'f1-hub-21',
-    authDomain: 'f1-hub-21.firebaseapp.com',
-    storageBucket: 'f1-hub-21.firebasestorage.app',
-    measurementId: 'G-N78B0Z3Y48',
+    apiKey: 'AIzaSyCT0E8HWxKLXCucg4Rnw4fLB6VW-6taIVM',
+    appId: '1:514008529344:web:cb41a7bb6f3e91e0cc3025',
+    messagingSenderId: '514008529344',
+    projectId: 'box-box-max',
+    authDomain: 'box-box-max.firebaseapp.com',
+    storageBucket: 'box-box-max.firebasestorage.app',
+    measurementId: 'G-6JV5ZESM7P',
   );
 }

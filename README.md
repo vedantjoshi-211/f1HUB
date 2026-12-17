@@ -70,11 +70,11 @@ Make sure you have [Flutter](https://docs.flutter.dev/get-started/install) insta
 ### Installation
 1. Clone the repository:
    ```bash
-   git clone https://github.com/vedantjoshi-211/box-box.git
+   git clone https://github.com/vedantjoshi-211/box_box.git
    ```
 2. Navigate into the project directory:
    ```bash
-   cd box-box/box_box
+   cd box_box/box_box
    ```
 3. Fetch the dependencies:
    ```bash

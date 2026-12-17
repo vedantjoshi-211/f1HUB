@@ -1,93 +1,50 @@
 {
   "project_info": {
-    "project_number": "131260917402",
-    "project_id": "f1-hub-21",
-    "storage_bucket": "f1-hub-21.firebasestorage.app"
+    "project_number": "514008529344",
+    "project_id": "box-box-max",
+    "storage_bucket": "box-box-max.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:131260917402:android:693e18988b95660bb16123",
+        "mobilesdk_app_id": "1:514008529344:android:74a776a9b97cee1bcc3025",
         "android_client_info": {
-          "package_name": "com.example.f1_hub"
+          "package_name": "com.vedant.boxbox"
         }
       },
       "oauth_client": [
         {
-          "client_id": "131260917402-mroqtss6p8pasva9uij10piabvfcdbe8.apps.googleusercontent.com",
+          "client_id": "514008529344-kcjsrkj604a3lqcqpivh522fc26mtsi1.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.example.f1_hub",
+            "package_name": "com.vedant.boxbox",
+            "certificate_hash": "fecd19b493165e9bb0587771b753aed71db7b2a8"
+          }
+        },
+        {
+          "client_id": "514008529344-lko0l5fcqcfj82ugd5034614cqao8tc2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.vedant.boxbox",
             "certificate_hash": "a35d907e1e219fa7aa99f65b4dffedce5954c6f4"
           }
         },
         {
-          "client_id": "131260917402-31q1bdc9tj8p1cvfcl581s17nof62vs9.apps.googleusercontent.com",
+          "client_id": "514008529344-a3mltarlhake88moa96m1487so40ql33.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyBdVCajPenAFWrfwx1YvP1jl7dm6Iyyc_A"
+          "current_key": "AIzaSyC96SJZ7OFturTZZS9GbFCuVHXyLxneZ5w"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "131260917402-31q1bdc9tj8p1cvfcl581s17nof62vs9.apps.googleusercontent.com",
+              "client_id": "514008529344-a3mltarlhake88moa96m1487so40ql33.apps.googleusercontent.com",
               "client_type": 3
-            },
-            {
-              "client_id": "131260917402-aebe4q2e2717p2ufpmefmvoc1c46emm5.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.example.f1Hub"
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:131260917402:android:876da03a55c5135bb16123",
-        "android_client_info": {
-          "package_name": "com.vedant.f1hub"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "131260917402-6dqnr0nb2bm37vjjam95lmd6o2qfsaie.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.vedant.f1hub",
-            "certificate_hash": "a35d907e1e219fa7aa99f65b4dffedce5954c6f4"
-          }
-        },
-        {
-          "client_id": "131260917402-31q1bdc9tj8p1cvfcl581s17nof62vs9.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyBdVCajPenAFWrfwx1YvP1jl7dm6Iyyc_A"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "131260917402-31q1bdc9tj8p1cvfcl581s17nof62vs9.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "131260917402-aebe4q2e2717p2ufpmefmvoc1c46emm5.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.example.f1Hub"
-              }
             }
           ]
         }

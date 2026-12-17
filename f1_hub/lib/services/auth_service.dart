@@ -8,7 +8,7 @@ class AuthService {
   // The server client ID is required for Google Sign-In on Android
   // (use the Web OAuth 2.0 Client ID from Google Cloud Console / Firebase settings)
   static const _webClientId =
-      '131260917402-31q1bdc9tj8p1cvfcl581s17nof62vs9.apps.googleusercontent.com';
+      '514008529344-a3mltarlhake88moa96m1487so40ql33.apps.googleusercontent.com';
 
   /// Returns the current auth state stream
   static Stream<User?> get authStateChanges => _auth.authStateChanges();
